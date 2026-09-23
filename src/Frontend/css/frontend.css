@@ -1,0 +1,54 @@
+.abfw-booking {
+	margin: 0 0 1.5em;
+	background: var(--abfw-paper, transparent);
+	color: var(--abfw-ink, inherit);
+	padding: 0;
+}
+
+.abfw-booking .abfw-for {
+	margin: 0 0 6px;
+	font-weight: 600;
+}
+
+.abfw-dropdown > summary {
+	cursor: pointer;
+	font-weight: 600;
+	margin-bottom: 10px;
+}
+
+.abfw-fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.abfw-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+}
+
+.abfw-field label {
+	font-size: 0.8em;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	opacity: 0.7;
+}
+
+.abfw-field input {
+	min-height: 44px;
+	padding: 0 10px;
+}
+
+.abfw-summary {
+	margin: 12px 0 0;
+	min-height: 1.5em;
+	font-weight: 600;
+	color: var(--abfw-accent, inherit);
+}
+
+.abfw-field input:focus {
+	outline: 2px solid var(--abfw-accent, currentColor);
+	outline-offset: 1px;
+}

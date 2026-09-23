@@ -1,0 +1,52 @@
+{
+    "name": "flinimi/abogo-booking",
+    "description": "Sell dates instead of stock: turn any WooCommerce product into a bookable rental, with its own duration rules and its order e-mails.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://wordpress.org/plugins/abogo-booking/",
+    "authors": [
+        {
+            "name": "FLINIMI",
+            "homepage": "https://profiles.wordpress.org/azouamauriac/"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "freemius/wordpress-sdk": "^2.13"
+    },
+    "require-dev": {
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "squizlabs/php_codesniffer": "^3.10",
+        "wp-coding-standards/wpcs": "^3.1",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "phpstan/phpstan": "^2.0",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "phpmd/phpmd": "^2.15",
+        "rector/rector": "^2.0"
+    },
+    "scripts": {
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf",
+        "php-cs-fixer": "php-cs-fixer fix",
+        "phpstan": "phpstan analyse",
+        "phpmd": "phpmd src text phpmd.xml",
+        "rector-dry": "rector --dry-run",
+        "rector": "rector"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdvancedBooking\\": "src/"
+        },
+        "files": [
+            "src/Support/functions.php"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "minimum-stability": "stable"
+}
