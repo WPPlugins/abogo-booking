@@ -159,10 +159,12 @@ class Admin {
 		);
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
-		$status = isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
-		$page   = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1;
-		$view   = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'list';
-		$month  = isset( $_GET['month'] ) ? sanitize_text_field( wp_unslash( $_GET['month'] ) ) : '';
+		$status    = isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
+		$page      = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1;
+		$view      = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'list';
+		$month     =isset( $_GET['month'] ) ? sanitize_text_field( wp_unslash( $_GET['month'] ) ) : '';
+		$arrival   = isset( $_GET['arrival'] ) ? sanitize_text_field( wp_unslash( $_GET['arrival'] ) ) : '';
+		$departure = isset( $_GET['departure'] ) ? sanitize_text_field( wp_unslash( $_GET['departure'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$view = isset( $views[ $view ] ) ? $view : 'list';
@@ -174,25 +176,31 @@ class Admin {
 		}
 
 		$per_page = 20;
+		$filters  = array(
+			'status' => $status,
+			'start'  => $arrival,
+			'end'    => $departure,
+		);
 		$bookings = Repository::query(
-			array(
-				'status'   => $status,
+			$filters + array(
 				'page'     => $page,
 				'per_page' => $per_page,
 			)
 		);
-		$total    = Repository::count( array( 'status' => $status ) );
+		$total    = Repository::count( $filters );
 
 		include ABFW_PATH . 'src/Admin/views/bookings.php';
 	}
 
 	/**
-	 * Render the page that rebuilds the bookings from the orders.
+	 * Render the tools page, running the repair or saving the uninstall choice first.
 	 *
 	 * @since 1.0.0
 	 */
 	public function render_tools_page() {
-		$rebuilt = $this->maybe_rebuild();
+		$rebuilt     = $this->maybe_rebuild();
+		$saved       = $this->maybe_save_settings();
+		$remove_data = Settings::get( 'remove_data' );
 
 		include ABFW_PATH . 'src/Admin/views/tools.php';
 	}
@@ -262,7 +270,7 @@ class Admin {
 			? \DateTimeImmutable::createFromFormat( '!Y-m-d', $month . '-01', wp_timezone() )
 			: false;
 
-		return $asked ? $asked : new \DateTimeImmutable( 'first day of this month', wp_timezone() );
+		return $asked ? $asked : new \DateTimeImmutable( 'midnight first day of this month', wp_timezone() );
 	}
 
 	/**

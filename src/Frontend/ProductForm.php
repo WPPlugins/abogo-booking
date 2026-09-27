@@ -65,6 +65,29 @@ class ProductForm {
 	}
 
 	/**
+	 * Hand the page the rules of each variation, so the fields follow the one picked.
+	 *
+	 * @since 1.0.1
+	 * @param array                 $data      Variation data sent to the page.
+	 * @param \WC_Product           $product   Variable product.
+	 * @param \WC_Product_Variation $variation Variation described.
+	 * @return array
+	 */
+	public function variation_rules( $data, $product, $variation ) {
+		if ( ! Settings::is_bookable( $product->get_id() ) ) {
+			return $data;
+		}
+
+		$data['abfw'] = array();
+
+		foreach ( array( 'dates', 'mode', 'duration', 'min', 'max' ) as $key ) {
+			$data['abfw'][ $key ] = Settings::get( $key, $product->get_id(), $variation->get_id() );
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Print one set of fields.
 	 *
 	 * @since 1.0.0
@@ -87,7 +110,7 @@ class ProductForm {
 			$rules['text']
 		);
 
-		echo '<div class="abfw-booking" style="' . esc_attr( $style ) . '" data-price="' . esc_attr( (string) wc_get_price_to_display( $product ) ) . '" data-mode="' . esc_attr( $rules['mode'] ) . '">';
+		echo '<div class="abfw-booking" style="' . esc_attr( $style ) . '" data-price="' . esc_attr( (string) wc_get_price_to_display( $product ) ) . '" data-mode="' . esc_attr( $rules['mode'] ) . '" data-dates="' . esc_attr( $rules['dates'] ) . '" data-duration="' . esc_attr( (string) $rules['duration'] ) . '" data-min="' . esc_attr( (string) $rules['min'] ) . '" data-max="' . esc_attr( (string) $rules['max'] ) . '">';
 
 		if ( 'dropdown' === $rules['display'] ) {
 			echo '<details class="abfw-dropdown"><summary>' . esc_html__( 'Choose your dates', 'abogo-booking' ) . '</summary>';
@@ -107,9 +130,8 @@ class ProductForm {
 			$max
 		);
 
-		if ( 'two' === $rules['dates'] ) {
-			$this->field( 'abfw_end' . $suffix, __( 'Departure', 'abogo-booking' ), $this->posted( 'abfw_end' . $suffix ), $min, $max );
-		}
+		// Always printed, because a variation may ask for a departure its product does not.
+		$this->field( 'abfw_end' . $suffix, __( 'Departure', 'abogo-booking' ), $this->posted( 'abfw_end' . $suffix ), $min, $max, 'two' !== $rules['dates'] );
 
 		echo '</div>';
 		echo '<p class="abfw-summary" aria-live="polite"></p>';
@@ -125,14 +147,15 @@ class ProductForm {
 	 * Print one date field.
 	 *
 	 * @since 1.0.0
-	 * @param string $name  Field name.
-	 * @param string $label Visible label.
-	 * @param string $value Value to keep after a failed submission.
-	 * @param string $min   Earliest date that can be picked.
-	 * @param string $max   Latest date that can be picked.
+	 * @param string $name   Field name.
+	 * @param string $label  Visible label.
+	 * @param string $value  Value to keep after a failed submission.
+	 * @param string $min    Earliest date that can be picked.
+	 * @param string $max    Latest date that can be picked.
+	 * @param bool   $hidden Whether the field starts hidden.
 	 */
-	private function field( $name, $label, $value, $min, $max ) {
-		echo '<p class="abfw-field">';
+	private function field( $name, $label, $value, $min, $max, $hidden = false ) {
+		echo '<p class="abfw-field"' . ( $hidden ? ' hidden' : '' ) . '>';
 		echo '<label for="' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label>';
 		echo '<input type="date" id="' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" min="' . esc_attr( $min ) . '"';
 

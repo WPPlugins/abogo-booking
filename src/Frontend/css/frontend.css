@@ -29,6 +29,10 @@
 	margin: 0;
 }
 
+.abfw-field[hidden] {
+	display: none;
+}
+
 .abfw-field label {
 	font-size: 0.8em;
 	letter-spacing: 0.06em;

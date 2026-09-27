@@ -13,6 +13,7 @@
 namespace AdvancedBooking;
 
 use AdvancedBooking\Admin\Admin;
+use AdvancedBooking\Admin\OrderDates;
 use AdvancedBooking\Admin\ProductPanel;
 use AdvancedBooking\Admin\VariationPanel;
 use AdvancedBooking\Booking\Statuses;
@@ -173,6 +174,12 @@ class Plugin {
 
 		$this->loader->add_action( 'woocommerce_product_after_variable_attributes', $variation_panel, 'render', 10, 3 );
 		$this->loader->add_action( 'woocommerce_save_product_variation', $variation_panel, 'save', 10, 2 );
+
+		$order_dates = new OrderDates( new Bookings(), new Cart() );
+
+		$this->loader->add_action( 'woocommerce_before_order_itemmeta', $order_dates, 'render', 10, 2 );
+		$this->loader->add_filter( 'woocommerce_hidden_order_itemmeta', $order_dates, 'hide_raw_dates' );
+		$this->loader->add_action( 'woocommerce_saved_order_items', $order_dates, 'save', 10, 2 );
 	}
 
 	/**
@@ -201,6 +208,7 @@ class Plugin {
 
 		$this->loader->add_action( 'woocommerce_before_add_to_cart_button', $product_form, 'render' );
 		$this->loader->add_action( 'woocommerce_before_add_to_cart_button', $product_form, 'render_grouped' );
+		$this->loader->add_filter( 'woocommerce_available_variation', $product_form, 'variation_rules', 10, 3 );
 
 		$this->loader->add_filter( 'woocommerce_add_to_cart_validation', $cart, 'validate', 10, 4 );
 		$this->loader->add_action( 'woocommerce_store_api_validate_add_to_cart', $cart, 'validate_store_api' );

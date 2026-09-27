@@ -40,6 +40,7 @@ class Settings {
 		'general'  => array( 'all_bookable', 'dates', 'mode', 'duration', 'min', 'max', 'first', 'last' ),
 		'calendar' => array( 'display', 'background', 'accent', 'text' ),
 		'life'     => array( 'set_start', 'keep_start', 'set_processing', 'set_end', 'keep_end', 'set_completed' ),
+		'tools'    => array( 'remove_data' ),
 	);
 
 	/**
@@ -68,6 +69,7 @@ class Settings {
 			'set_end'        => 'automatic',
 			'keep_end'       => 1,
 			'set_completed'  => 'manual',
+			'remove_data'    => 'no',
 		);
 	}
 

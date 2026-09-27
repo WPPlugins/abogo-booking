@@ -49,7 +49,7 @@ $abfw_steps = array(
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Every product', 'abogo-booking' ); ?></th>
-						<td>
+						<td class="abfw-switch-cell">
 							<label>
 								<input type="checkbox" name="all_bookable" value="yes" <?php checked( $rules['all_bookable'], 'yes' ); ?>>
 								<?php esc_html_e( 'Every product is bookable', 'abogo-booking' ); ?>
@@ -78,49 +78,45 @@ $abfw_steps = array(
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="abfw_duration"><?php esc_html_e( 'Block length', 'abogo-booking' ); ?></label></th>
+						<th scope="row"><label for="abfw_duration"><?php esc_html_e( 'Booking duration', 'abogo-booking' ); ?></label></th>
 						<td>
 							<input type="number" id="abfw_duration" name="duration" min="1" step="1" class="small-text"
 								data-abfw="duration" value="<?php echo esc_attr( (string) $rules['duration'] ); ?>">
 							<span class="abfw-unit" data-abfw="unit-word"></span>
-							<p class="description"><?php esc_html_e( 'Nights or days sold together as one block.', 'abogo-booking' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Nights or days booked together, for example 7 for a week.', 'abogo-booking' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="abfw_min"><?php esc_html_e( 'Shortest booking', 'abogo-booking' ); ?></label></th>
+						<th scope="row"><label for="abfw_min"><?php esc_html_e( 'Minimum duration', 'abogo-booking' ); ?></label></th>
 						<td>
 							<input type="number" id="abfw_min" name="min" min="0" step="1" class="small-text"
 								data-abfw="min" value="<?php echo esc_attr( (string) $rules['min'] ); ?>">
-							<span class="abfw-unit"><?php esc_html_e( 'blocks, 0 for no minimum', 'abogo-booking' ); ?></span>
-							<p class="description"><?php esc_html_e( 'Below this, the customer is asked for a longer stay.', 'abogo-booking' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Fewest booking durations a customer can take. 0 for no minimum.', 'abogo-booking' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="abfw_max"><?php esc_html_e( 'Longest booking', 'abogo-booking' ); ?></label></th>
+						<th scope="row"><label for="abfw_max"><?php esc_html_e( 'Maximum duration', 'abogo-booking' ); ?></label></th>
 						<td>
 							<input type="number" id="abfw_max" name="max" min="0" step="1" class="small-text"
 								data-abfw="max" value="<?php echo esc_attr( (string) $rules['max'] ); ?>">
-							<span class="abfw-unit"><?php esc_html_e( 'blocks, 0 for no maximum', 'abogo-booking' ); ?></span>
-							<p class="description"><?php esc_html_e( 'Above this, the customer is asked for a shorter stay.', 'abogo-booking' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Most booking durations a customer can take. 0 for no maximum.', 'abogo-booking' ); ?></p>
 							<p class="abfw-error" data-abfw="range-error" hidden><?php esc_html_e( 'The minimum is longer than the maximum.', 'abogo-booking' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="abfw_first"><?php esc_html_e( 'Opens in', 'abogo-booking' ); ?></label></th>
+						<th scope="row"><label for="abfw_first"><?php esc_html_e( 'First available date', 'abogo-booking' ); ?></label></th>
 						<td>
 							<input type="number" id="abfw_first" name="first" min="0" step="1" class="small-text"
 								data-abfw="first" value="<?php echo esc_attr( (string) $rules['first'] ); ?>">
-							<span class="abfw-unit"><?php esc_html_e( 'days from today', 'abogo-booking' ); ?></span>
-							<p class="description"><?php esc_html_e( 'The first date a customer may pick.', 'abogo-booking' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Days from today. 0 for today.', 'abogo-booking' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="abfw_last"><?php esc_html_e( 'Closes after', 'abogo-booking' ); ?></label></th>
+						<th scope="row"><label for="abfw_last"><?php esc_html_e( 'Last available date', 'abogo-booking' ); ?></label></th>
 						<td>
 							<input type="number" id="abfw_last" name="last" min="0" step="1" class="small-text"
 								data-abfw="last" value="<?php echo esc_attr( (string) $rules['last'] ); ?>">
-							<span class="abfw-unit"><?php esc_html_e( 'days from today', 'abogo-booking' ); ?></span>
-							<p class="description"><?php esc_html_e( 'The last date a customer may pick.', 'abogo-booking' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Days from today. 0 for no limit.', 'abogo-booking' ); ?></p>
 						</td>
 					</tr>
 				</table>

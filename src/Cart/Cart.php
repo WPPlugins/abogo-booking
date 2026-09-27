@@ -175,6 +175,31 @@ class Cart {
 	}
 
 	/**
+	 * The dates as the customer reads them.
+	 *
+	 * @since 1.0.0
+	 * @param array $booking Booking data held on the line.
+	 * @return string
+	 */
+	public function format( array $booking ) {
+		$format = get_option( 'date_format' );
+		$start  = date_i18n( $format, strtotime( $booking['start'] ) );
+		$end    = date_i18n( $format, strtotime( $booking['end'] ) );
+		$length = 'days' === $booking['mode']
+			/* translators: %s: number of days. */
+			? sprintf( _n( '%s day', '%s days', $booking['units'], 'abogo-booking' ), number_format_i18n( $booking['units'] ) )
+			/* translators: %s: number of nights. */
+			: sprintf( _n( '%s night', '%s nights', $booking['units'], 'abogo-booking' ), number_format_i18n( $booking['units'] ) );
+
+		if ( $booking['start'] === $booking['end'] ) {
+			return $start;
+		}
+
+		/* translators: 1: start date, 2: end date, 3: length of the stay. */
+		return sprintf( __( '%1$s to %2$s (%3$s)', 'abogo-booking' ), $start, $end, $length );
+	}
+
+	/**
 	 * Read and check the dates posted with the add to cart form.
 	 *
 	 * @since 1.0.0
@@ -207,30 +232,5 @@ class Cart {
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		return '';
-	}
-
-	/**
-	 * The dates as the customer reads them.
-	 *
-	 * @since 1.0.0
-	 * @param array $booking Booking data held on the line.
-	 * @return string
-	 */
-	private function format( array $booking ) {
-		$format = get_option( 'date_format' );
-		$start  = date_i18n( $format, strtotime( $booking['start'] ) );
-		$end    = date_i18n( $format, strtotime( $booking['end'] ) );
-		$length = 'days' === $booking['mode']
-			/* translators: %s: number of days. */
-			? sprintf( _n( '%s day', '%s days', $booking['units'], 'abogo-booking' ), number_format_i18n( $booking['units'] ) )
-			/* translators: %s: number of nights. */
-			: sprintf( _n( '%s night', '%s nights', $booking['units'], 'abogo-booking' ), number_format_i18n( $booking['units'] ) );
-
-		if ( $booking['start'] === $booking['end'] ) {
-			return $start;
-		}
-
-		/* translators: 1: start date, 2: end date, 3: length of the stay. */
-		return sprintf( __( '%1$s to %2$s (%3$s)', 'abogo-booking' ), $start, $end, $length );
 	}
 }

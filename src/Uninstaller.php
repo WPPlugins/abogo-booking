@@ -22,16 +22,23 @@ namespace AdvancedBooking;
 class Uninstaller {
 
 	/**
-	 * Drop the plugin tables and options.
+	 * Drop the plugin tables, options and product rules, when the shop asked for it.
 	 *
 	 * @since 1.0.0
 	 */
 	public static function run() {
 		global $wpdb;
 
+		// Nothing is lost by default, so a plugin deleted by mistake comes back as it was.
+		if ( 'yes' !== Settings::get( 'remove_data' ) ) {
+			return;
+		}
+
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}abfw_bookings" ); // phpcs:ignore WordPress.DB
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}abfw_availability" ); // phpcs:ignore WordPress.DB
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( Settings::META_PREFIX ) . '%' ) ); // phpcs:ignore WordPress.DB
 
 		delete_option( 'abfw_schema_version' );
+		delete_option( Settings::OPTION );
 	}
 }

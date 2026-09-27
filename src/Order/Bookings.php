@@ -108,13 +108,32 @@ class Bookings {
 	 * @param string $to       New status.
 	 */
 	public function follow_order_status( $order_id, $from, $to ) {
-		if ( in_array( $to, array( 'cancelled', 'refunded', 'failed' ), true ) ) {
+		$lost = array( 'cancelled', 'refunded', 'failed' );
+
+		if ( in_array( $to, $lost, true ) ) {
 			Repository::set_order_status( $order_id, 'cancelled' );
 
 			return;
 		}
 
-		Repository::set_order_status( $order_id, 'pending' );
+		// Only an order coming back to life starts over, so a step moved by hand stays.
+		if ( in_array( $from, $lost, true ) ) {
+			Repository::set_order_status( $order_id, 'pending' );
+		}
+
+		$this->catch_up( $order_id );
+	}
+
+	/**
+	 * Follow the dates of an order line corrected by hand.
+	 *
+	 * @since 1.0.1
+	 * @param int   $order_id      Order holding the line.
+	 * @param int   $order_item_id Line corrected.
+	 * @param array $dates         New dates.
+	 */
+	public function follow_item( $order_id, $order_item_id, array $dates ) {
+		Repository::move_item( $order_item_id, $dates );
 		$this->catch_up( $order_id );
 	}
 
@@ -126,6 +145,10 @@ class Bookings {
 	 */
 	private function catch_up( $order_id ) {
 		foreach ( Repository::for_order( $order_id ) as $booking ) {
+			if ( 'cancelled' === $booking->status ) {
+				continue;
+			}
+
 			$next = Statuses::next_for( $booking );
 
 			if ( $next !== $booking->status ) {

@@ -8,6 +8,7 @@ $baseDir = dirname($vendorDir);
 return array(
     'AdvancedBooking\\Activator' => $baseDir . '/src/Activator.php',
     'AdvancedBooking\\Admin\\Admin' => $baseDir . '/src/Admin/Admin.php',
+    'AdvancedBooking\\Admin\\OrderDates' => $baseDir . '/src/Admin/OrderDates.php',
     'AdvancedBooking\\Admin\\ProductPanel' => $baseDir . '/src/Admin/ProductPanel.php',
     'AdvancedBooking\\Admin\\VariationPanel' => $baseDir . '/src/Admin/VariationPanel.php',
     'AdvancedBooking\\Booking\\Dates' => $baseDir . '/src/Booking/Dates.php',

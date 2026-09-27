@@ -45,6 +45,21 @@
 	padding: 18px;
 }
 
+/* WooCommerce reveals it with the other fields of the order line being edited. */
+.abfw-order-dates {
+	display: none;
+}
+
+.abfw-order-error {
+	color: #d63638;
+	font-weight: 600;
+}
+
+.abfw-wrap .abfw-tool-card {
+	max-width: 680px;
+	margin-bottom: 20px;
+}
+
 .abfw-wrap .abfw-unit {
 	color: #646970;
 	font-size: 12px;
@@ -381,6 +396,11 @@
 
 .abfw-wrap .form-table td {
 	padding: 16px 10px;
+}
+
+/* A checkbox is shorter than the other fields, so it starts level with its row title. */
+.abfw-wrap .form-table td.abfw-switch-cell {
+	padding-top: 22px;
 }
 
 .abfw-wrap .form-table label {

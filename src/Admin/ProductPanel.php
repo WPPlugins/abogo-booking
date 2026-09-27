@@ -56,8 +56,9 @@ class ProductPanel {
 		woocommerce_wp_checkbox(
 			array(
 				'id'          => '_abfw_bookable',
-				'label'       => __( 'Sold by date', 'abogo-booking' ),
-				'description' => __( 'Customers pick their dates on the product page.', 'abogo-booking' ),
+				'label'       => __( 'Bookable', 'abogo-booking' ),
+				'description' => __( 'Customers choose their dates before adding this product to the cart.', 'abogo-booking' ),
+				'desc_tip'    => true,
 				'value'       => Settings::is_bookable( $product_id ) ? 'yes' : 'no',
 			)
 		);
@@ -88,11 +89,11 @@ class ProductPanel {
 			)
 		);
 
-		$this->number_field( '_abfw_duration', __( 'Block length', 'abogo-booking' ), __( 'Number of nights or days sold as one block.', 'abogo-booking' ), $product_id );
-		$this->number_field( '_abfw_min', __( 'Minimum blocks', 'abogo-booking' ), __( 'Leave empty to follow the shop, 0 for no minimum.', 'abogo-booking' ), $product_id );
-		$this->number_field( '_abfw_max', __( 'Maximum blocks', 'abogo-booking' ), __( 'Leave empty to follow the shop, 0 for no maximum.', 'abogo-booking' ), $product_id );
-		$this->number_field( '_abfw_first', __( 'Opens in', 'abogo-booking' ), __( 'Days between today and the first date a customer may pick.', 'abogo-booking' ), $product_id );
-		$this->number_field( '_abfw_last', __( 'Closes after', 'abogo-booking' ), __( 'Days between today and the last date a customer may pick.', 'abogo-booking' ), $product_id );
+		$this->number_field( '_abfw_duration', __( 'Booking duration', 'abogo-booking' ), __( 'Nights or days booked together, for example 7 for a week.', 'abogo-booking' ), $product_id );
+		$this->number_field( '_abfw_min', __( 'Minimum duration', 'abogo-booking' ), __( 'Fewest booking durations a customer can take. 0 for no minimum.', 'abogo-booking' ), $product_id );
+		$this->number_field( '_abfw_max', __( 'Maximum duration', 'abogo-booking' ), __( 'Most booking durations a customer can take. 0 for no maximum.', 'abogo-booking' ), $product_id );
+		$this->number_field( '_abfw_first', __( 'First available date', 'abogo-booking' ), __( 'Days from today. 0 for today.', 'abogo-booking' ), $product_id );
+		$this->number_field( '_abfw_last', __( 'Last available date', 'abogo-booking' ), __( 'Days from today. 0 for no limit.', 'abogo-booking' ), $product_id );
 
 		echo '</div>';
 	}

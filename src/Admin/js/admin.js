@@ -383,6 +383,67 @@
 		} );
 	}
 
+	/**
+	 * An order line is never saved with dates no stay could have: the shop is told
+	 * why next to the dates, and nothing is sent.
+	 */
+	function guardOrderDates( event ) {
+		var saving = 'submit' === event.type || ( event.target.closest && event.target.closest( 'button.save-action, button.calculate-action' ) );
+
+		if ( ! saving ) {
+			return;
+		}
+
+		var boxes = document.querySelectorAll( '.abfw-order-dates' );
+
+		for ( var i = 0; i < boxes.length; i++ ) {
+			var reason = refusal( boxes[ i ] );
+			var error = boxes[ i ].querySelector( '.abfw-order-error' );
+
+			error.hidden = ! reason;
+			error.textContent = reason ? boxes[ i ].getAttribute( 'data-' + reason ) : '';
+
+			if ( reason ) {
+				event.preventDefault();
+				event.stopPropagation();
+				error.scrollIntoView( { block: 'center' } );
+
+				return;
+			}
+		}
+	}
+
+	function refusal( box ) {
+		var start = box.querySelector( '[name^="abfw_start"]' );
+		var end = box.querySelector( '[name^="abfw_end"]' );
+
+		if ( ! start.value ) {
+			return 'no-date';
+		}
+
+		if ( ! end ) {
+			return '';
+		}
+
+		if ( ! end.value ) {
+			return 'no-end';
+		}
+
+		if ( end.value < start.value ) {
+			return 'reversed';
+		}
+
+		// A stay counted in nights needs a departure after the arrival day.
+		if ( end.value === start.value && 'days' !== box.getAttribute( 'data-mode' ) ) {
+			return 'too-short';
+		}
+
+		return '';
+	}
+
 	document.addEventListener( 'DOMContentLoaded', boot );
 	document.addEventListener( 'DOMContentLoaded', dressStatuses );
+	// Caught before WooCommerce sends the lines, so a refused save never leaves the page.
+	document.addEventListener( 'click', guardOrderDates, true );
+	document.addEventListener( 'submit', guardOrderDates, true );
 }() );

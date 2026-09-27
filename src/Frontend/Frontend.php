@@ -85,6 +85,8 @@ class Frontend {
 			array(
 				'nights'   => __( 'nights', 'abogo-booking' ),
 				'days'     => __( 'days', 'abogo-booking' ),
+				'arrival'  => __( 'Arrival', 'abogo-booking' ),
+				'date'     => __( 'Date', 'abogo-booking' ),
 				'reversed' => __( 'The end date cannot come before the start date.', 'abogo-booking' ),
 				'currency' => sprintf( get_woocommerce_price_format(), get_woocommerce_currency_symbol(), '%s' ),
 				'decimals' => wc_get_price_decimals(),

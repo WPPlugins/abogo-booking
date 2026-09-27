@@ -91,7 +91,7 @@ class Dates {
 			return new \WP_Error( 'abfw_no_start', __( 'Please choose a date.', 'abogo-booking' ) );
 		}
 
-		$end = $two ? self::parse( $raw_end ) : $start->modify( 'nights' === $mode ? '+1 day' : '+0 day' );
+		$end = $two ? self::parse( $raw_end ) : self::end_of_single_date( $start, $mode );
 
 		if ( ! $end ) {
 			return new \WP_Error( 'abfw_no_end', __( 'Please choose an end date.', 'abogo-booking' ) );
@@ -123,6 +123,39 @@ class Dates {
 			'start' => $start->format( 'Y-m-d' ),
 			'end'   => $end->format( 'Y-m-d' ),
 			'units' => $units,
+			'mode'  => $mode,
+		);
+	}
+
+	/**
+	 * Read dates the shop sets by hand: only dates that cannot exist are refused,
+	 * never the product's own rules.
+	 *
+	 * @since 1.0.1
+	 * @param string $raw_start    Start date as posted.
+	 * @param string $raw_end      End date as posted, empty when one date is asked for.
+	 * @param int    $product_id   Product booked.
+	 * @param int    $variation_id Variation booked, when there is one.
+	 * @return array|null Booking data, null when the dates cannot exist.
+	 */
+	public static function possible( $raw_start, $raw_end, $product_id, $variation_id = 0 ) {
+		$mode  = Settings::get( 'mode', $product_id, $variation_id );
+		$start = self::parse( $raw_start );
+
+		if ( ! $start ) {
+			return null;
+		}
+
+		$end = 'two' === Settings::get( 'dates', $product_id, $variation_id ) ? self::parse( $raw_end ) : self::end_of_single_date( $start, $mode );
+
+		if ( ! $end || $end < $start || self::units( $start, $end, $mode ) < 1 ) {
+			return null;
+		}
+
+		return array(
+			'start' => $start->format( 'Y-m-d' ),
+			'end'   => $end->format( 'Y-m-d' ),
+			'units' => self::units( $start, $end, $mode ),
 			'mode'  => $mode,
 		);
 	}
@@ -208,6 +241,18 @@ class Dates {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Where a booking of a single date ends: a night runs into the next day.
+	 *
+	 * @since 1.0.1
+	 * @param DateTimeImmutable $start Chosen date.
+	 * @param string            $mode  Either days or nights.
+	 * @return DateTimeImmutable
+	 */
+	private static function end_of_single_date( DateTimeImmutable $start, $mode ) {
+		return $start->modify( 'nights' === $mode ? '+1 day' : '+0 day' );
 	}
 
 	/**

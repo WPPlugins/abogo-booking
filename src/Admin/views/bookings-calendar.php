@@ -44,7 +44,7 @@ $abfw_total  = (int) $last->format( 'j' );
 
 	<div class="abfw-month-bar">
 		<a class="button" href="<?php echo esc_url( $abfw_link . $abfw_previous ); ?>">&lsaquo;</a>
-		<strong class="abfw-month-name"><?php echo esc_html( date_i18n( 'F Y', $first->getTimestamp() ) ); ?></strong>
+		<strong class="abfw-month-name"><?php echo esc_html( wp_date( 'F Y', $first->getTimestamp() ) ); ?></strong>
 		<a class="button" href="<?php echo esc_url( $abfw_link . $abfw_next ); ?>">&rsaquo;</a>
 		<a class="button" href="<?php echo esc_url( $abfw_link . gmdate( 'Y-m' ) ); ?>"><?php esc_html_e( 'This month', 'abogo-booking' ); ?></a>
 	</div>

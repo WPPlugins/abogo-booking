@@ -5,20 +5,25 @@
  * @package    Abfw
  * @subpackage Abfw/Admin
  *
- * @var array  $bookings Rows to show.
- * @var int    $total    How many rows match the filter.
- * @var int    $page     Current page.
- * @var int    $per_page Rows per page.
- * @var string $status   Status being filtered on.
- * @var array  $views    Views of the screen.
- * @var string $view     View being shown.
- * @var bool   $moved    Whether a booking was just moved by hand.
+ * @var array  $bookings  Rows to show.
+ * @var int    $total     How many rows match the filter.
+ * @var int    $page      Current page.
+ * @var int    $per_page  Rows per page.
+ * @var string $status    Status being filtered on.
+ * @var string $arrival   Arrival date being filtered on.
+ * @var string $departure Departure date being filtered on.
+ * @var array  $views     Views of the screen.
+ * @var string $view      View being shown.
+ * @var bool   $moved     Whether a booking was just moved by hand.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $abfw_labels = \AdvancedBooking\Booking\Statuses::labels();
 $abfw_format = get_option( 'date_format' );
+
+// Changing the status or the page keeps the dates being filtered on.
+$abfw_base = add_query_arg( array_filter( array( 'arrival' => $arrival, 'departure' => $departure ) ), admin_url( 'admin.php?page=abogo_booking' ) );
 
 ?>
 <div class="wrap abfw-wrap">
@@ -40,18 +45,30 @@ $abfw_format = get_option( 'date_format' );
 
 	<ul class="subsubsub">
 		<li>
-			<a href="<?php echo esc_url( admin_url( 'admin.php?page=abogo_booking' ) ); ?>" class="<?php echo '' === $status ? 'current' : ''; ?>">
+			<a href="<?php echo esc_url( $abfw_base ); ?>" class="<?php echo '' === $status ? 'current' : ''; ?>">
 				<?php esc_html_e( 'All', 'abogo-booking' ); ?>
 			</a>
 		</li>
 		<?php foreach ( $abfw_labels as $abfw_key => $abfw_label ) : ?>
 			<li> |
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=abogo_booking&status=' . $abfw_key ) ); ?>" class="<?php echo $status === $abfw_key ? 'current' : ''; ?>">
+				<a href="<?php echo esc_url( add_query_arg( 'status', $abfw_key, $abfw_base ) ); ?>" class="<?php echo $status === $abfw_key ? 'current' : ''; ?>">
 					<?php echo esc_html( $abfw_label ); ?>
 				</a>
 			</li>
 		<?php endforeach; ?>
 	</ul>
+
+	<div class="tablenav top">
+		<form method="get" class="alignleft actions">
+			<input type="hidden" name="page" value="abogo_booking">
+			<?php if ( $status ) : ?>
+				<input type="hidden" name="status" value="<?php echo esc_attr( $status ); ?>">
+			<?php endif; ?>
+			<label><?php esc_html_e( 'Arrival', 'abogo-booking' ); ?> <input type="date" name="arrival" value="<?php echo esc_attr( $arrival ); ?>"></label>
+			<label><?php esc_html_e( 'Departure', 'abogo-booking' ); ?> <input type="date" name="departure" value="<?php echo esc_attr( $departure ); ?>"></label>
+			<?php submit_button( __( 'Filter', 'abogo-booking' ), 'secondary', '', false ); ?>
+		</form>
+	</div>
 
 	<table class="wp-list-table widefat fixed striped">
 		<thead>
@@ -111,7 +128,7 @@ $abfw_format = get_option( 'date_format' );
 			echo wp_kses_post(
 				paginate_links(
 					array(
-						'base'    => admin_url( 'admin.php?page=abogo_booking&status=' . $status . '&paged=%#%' ),
+						'base'    => add_query_arg( array_filter( array( 'status' => $status ) ), $abfw_base ) . '&paged=%#%',
 						'format'  => '',
 						'current' => $page,
 						'total'   => (int) ceil( $total / $per_page ),

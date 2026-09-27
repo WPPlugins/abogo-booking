@@ -28,6 +28,7 @@ class ComposerStaticInitfc93987ba23d0291802a0835d5ba413b
     public static $classMap = array (
         'AdvancedBooking\\Activator' => __DIR__ . '/../..' . '/src/Activator.php',
         'AdvancedBooking\\Admin\\Admin' => __DIR__ . '/../..' . '/src/Admin/Admin.php',
+        'AdvancedBooking\\Admin\\OrderDates' => __DIR__ . '/../..' . '/src/Admin/OrderDates.php',
         'AdvancedBooking\\Admin\\ProductPanel' => __DIR__ . '/../..' . '/src/Admin/ProductPanel.php',
         'AdvancedBooking\\Admin\\VariationPanel' => __DIR__ . '/../..' . '/src/Admin/VariationPanel.php',
         'AdvancedBooking\\Booking\\Dates' => __DIR__ . '/../..' . '/src/Booking/Dates.php',

@@ -94,6 +94,28 @@ class Repository {
 	}
 
 	/**
+	 * Move the booking of an order line to new dates, back at the first step.
+	 *
+	 * @since 1.0.1
+	 * @param int   $order_item_id Order line holding the booking.
+	 * @param array $dates         Start, end and units, as Dates returns them.
+	 */
+	public static function move_item( $order_item_id, array $dates ) {
+		global $wpdb;
+
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			self::table(),
+			array(
+				'start_date' => $dates['start'],
+				'end_date'   => $dates['end'],
+				'units'      => (int) $dates['units'],
+				'status'     => 'pending',
+			),
+			array( 'order_item_id' => (int) $order_item_id )
+		);
+	}
+
+	/**
 	 * Every booking still in play, cancelled and finished ones left aside.
 	 *
 	 * @since 1.0.0
@@ -160,31 +182,20 @@ class Repository {
 	 * A page of bookings, newest arrival first.
 	 *
 	 * @since 1.0.0
-	 * @param array $args Filters: status, product_id, per_page, page.
+	 * @param array $args Filters: status, product_id, start, end, per_page, page.
 	 * @return array
 	 */
 	public static function query( array $args = array() ) {
 		global $wpdb;
 
-		$args  = wp_parse_args( $args, array( 'status' => '', 'product_id' => 0, 'per_page' => 20, 'page' => 1 ) );
-		$table = self::table();
-		$where = array( '1=1' );
-		$vals  = array();
+		$args = wp_parse_args( $args, array( 'per_page' => 20, 'page' => 1 ) );
 
-		if ( $args['status'] && in_array( $args['status'], self::STATUSES, true ) ) {
-			$where[] = 'status = %s';
-			$vals[]  = $args['status'];
-		}
-
-		if ( $args['product_id'] ) {
-			$where[] = 'product_id = %d';
-			$vals[]  = (int) $args['product_id'];
-		}
+		list( $where, $vals ) = self::conditions( $args );
 
 		$vals[] = max( 1, (int) $args['per_page'] );
 		$vals[] = ( max( 1, (int) $args['page'] ) - 1 ) * max( 1, (int) $args['per_page'] );
 
-		$sql = 'SELECT * FROM ' . $table . ' WHERE ' . implode( ' AND ', $where ) . ' ORDER BY start_date DESC LIMIT %d OFFSET %d';
+		$sql = 'SELECT * FROM ' . self::table() . ' WHERE ' . $where . ' ORDER BY start_date DESC LIMIT %d OFFSET %d';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		return (array) $wpdb->get_results( $wpdb->prepare( $sql, $vals ) );
@@ -224,8 +235,28 @@ class Repository {
 	public static function count( array $args = array() ) {
 		global $wpdb;
 
-		$args  = wp_parse_args( $args, array( 'status' => '', 'product_id' => 0 ) );
-		$table = self::table();
+		list( $where, $vals ) = self::conditions( $args );
+
+		$sql = 'SELECT COUNT(id) FROM ' . self::table() . ' WHERE ' . $where;
+
+		if ( ! $vals ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			return (int) $wpdb->get_var( $sql );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $vals ) );
+	}
+
+	/**
+	 * What a set of filters asks of the bookings, and the values it needs.
+	 *
+	 * @since 1.0.1
+	 * @param array $args Filters: status, product_id, start, end.
+	 * @return array The conditions joined together, then their values.
+	 */
+	private static function conditions( array $args ) {
+		$args  = wp_parse_args( $args, array( 'status' => '', 'product_id' => 0, 'start' => '', 'end' => '' ) );
 		$where = array( '1=1' );
 		$vals  = array();
 
@@ -239,15 +270,14 @@ class Repository {
 			$vals[]  = (int) $args['product_id'];
 		}
 
-		$sql = 'SELECT COUNT(id) FROM ' . $table . ' WHERE ' . implode( ' AND ', $where );
-
-		if ( ! $vals ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-			return (int) $wpdb->get_var( $sql );
+		foreach ( array( 'start' => 'start_date', 'end' => 'end_date' ) as $key => $column ) {
+			if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $args[ $key ] ) ) {
+				$where[] = $column . ' = %s';
+				$vals[]  = $args[ $key ];
+			}
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $vals ) );
+		return array( implode( ' AND ', $where ), $vals );
 	}
 
 	/**

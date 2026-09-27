@@ -75,11 +75,11 @@ class VariationPanel {
 		);
 
 		$numbers = array(
-			'duration' => __( 'Block length', 'abogo-booking' ),
-			'min'      => __( 'Minimum blocks', 'abogo-booking' ),
-			'max'      => __( 'Maximum blocks', 'abogo-booking' ),
-			'first'    => __( 'Opens in', 'abogo-booking' ),
-			'last'     => __( 'Closes after', 'abogo-booking' ),
+			'duration' => __( 'Booking duration', 'abogo-booking' ),
+			'min'      => __( 'Minimum duration', 'abogo-booking' ),
+			'max'      => __( 'Maximum duration', 'abogo-booking' ),
+			'first'    => __( 'First available date', 'abogo-booking' ),
+			'last'     => __( 'Last available date', 'abogo-booking' ),
 		);
 
 		$position = 0;
