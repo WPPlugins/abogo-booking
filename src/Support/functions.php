@@ -19,5 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool
  */
 function is_premium() {
+	// Lets the paid features be tried on a development site, before any licence exists.
+	if ( defined( 'ABFW_PREMIUM_DEV' ) && ABFW_PREMIUM_DEV ) {
+		return true;
+	}
+
 	return function_exists( 'abfw_fs' ) && \abfw_fs() && \abfw_fs()->can_use_premium_code();
 }

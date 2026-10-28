@@ -136,6 +136,14 @@ class ProductForm {
 		echo '</div>';
 		echo '<p class="abfw-summary" aria-live="polite"></p>';
 
+		/**
+		 * Fires inside the date fields of a product, so an extension can add to them.
+		 *
+		 * @since 1.1.0
+		 * @param \WC_Product $product Product being booked.
+		 */
+		do_action( 'abfw_form_fields', $product );
+
 		if ( 'dropdown' === $rules['display'] ) {
 			echo '</details>';
 		}

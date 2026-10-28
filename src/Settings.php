@@ -50,26 +50,35 @@ class Settings {
 	 * @return array
 	 */
 	public static function defaults() {
-		return array(
-			'all_bookable'   => 'no',
-			'dates'          => 'two',
-			'mode'           => 'nights',
-			'duration'       => 1,
-			'min'            => 0,
-			'max'            => 0,
-			'first'          => 0,
-			'last'           => 365,
-			'display'        => 'open',
-			'background'     => '#ffffff',
-			'accent'         => '#1d2327',
-			'text'           => '#3c434a',
-			'set_start'      => 'automatic',
-			'keep_start'     => 1,
-			'set_processing' => 'automatic',
-			'set_end'        => 'automatic',
-			'keep_end'       => 1,
-			'set_completed'  => 'manual',
-			'remove_data'    => 'no',
+		/**
+		 * The shop-wide rules and their defaults.
+		 *
+		 * @since 1.1.0
+		 * @param array $defaults Default value of each rule, by name.
+		 */
+		return apply_filters(
+			'abfw_settings_defaults',
+			array(
+				'all_bookable'   => 'no',
+				'dates'          => 'two',
+				'mode'           => 'nights',
+				'duration'       => 1,
+				'min'            => 0,
+				'max'            => 0,
+				'first'          => 0,
+				'last'           => 365,
+				'display'        => 'open',
+				'background'     => '#ffffff',
+				'accent'         => '#1d2327',
+				'text'           => '#3c434a',
+				'set_start'      => 'automatic',
+				'keep_start'     => 1,
+				'set_processing' => 'automatic',
+				'set_end'        => 'automatic',
+				'keep_end'       => 1,
+				'set_completed'  => 'manual',
+				'remove_data'    => 'no',
+			)
 		);
 	}
 
@@ -140,13 +149,21 @@ class Settings {
 	 * @param array  $values Raw values, already unslashed.
 	 */
 	public static function save_group( $group, array $values ) {
-		if ( ! isset( self::GROUPS[ $group ] ) ) {
+		/**
+		 * The rules each tab of the settings screen carries.
+		 *
+		 * @since 1.1.0
+		 * @param array $groups Rule names, by tab.
+		 */
+		$groups = apply_filters( 'abfw_settings_groups', self::GROUPS );
+
+		if ( ! isset( $groups[ $group ] ) ) {
 			return;
 		}
 
 		$stored = self::all();
 
-		foreach ( self::GROUPS[ $group ] as $key ) {
+		foreach ( $groups[ $group ] as $key ) {
 			// An unticked box posts nothing, so a missing value means off.
 			$raw = isset( $values[ $key ] ) ? $values[ $key ] : 'no';
 
@@ -206,6 +223,20 @@ class Settings {
 	 * @return mixed
 	 */
 	private static function cast( $key, $value ) {
+		/**
+		 * A rule read in the type its own code expects, null to leave it to the plugin.
+		 *
+		 * @since 1.1.0
+		 * @param mixed  $cast  Null so far.
+		 * @param string $key   Rule name.
+		 * @param mixed  $value Raw value.
+		 */
+		$own = apply_filters( 'abfw_cast_setting', null, $key, $value );
+
+		if ( null !== $own ) {
+			return $own;
+		}
+
 		if ( in_array( $key, array( 'duration', 'min', 'max', 'first', 'last', 'keep_start', 'keep_end' ), true ) ) {
 			return max( 0, (int) $value );
 		}

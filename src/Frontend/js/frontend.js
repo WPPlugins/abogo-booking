@@ -22,6 +22,7 @@
 			max: parseInt( container.getAttribute( 'data-max' ), 10 ) || 0
 		};
 		var rules = own;
+		var variationId = 0;
 		var form = container.closest( '.variations_form' );
 		var opening = end ? end.min : '';
 		var closing = end ? end.max : '';
@@ -65,6 +66,7 @@
 
 			if ( ! start || ! start.value ) {
 				summary.textContent = '';
+				announce( null );
 				return;
 			}
 
@@ -73,6 +75,7 @@
 
 			if ( to < from ) {
 				summary.textContent = texts.reversed || '';
+				announce( null );
 				return;
 			}
 
@@ -81,11 +84,18 @@
 
 			if ( units < 1 ) {
 				summary.textContent = '';
+				announce( null );
 				return;
 			}
 
 			var length = units + ' ' + ( rules.mode === 'days' ? ( texts.days || 'days' ) : ( texts.nights || 'nights' ) );
 			summary.textContent = rules.price ? length + ' — ' + formatPrice( units * rules.price ) : length;
+			announce( { start: start.value, end: two && end ? end.value : '', units: units, length: length, variation: variationId } );
+		}
+
+		// Tells an extension the stay just shown, or null once there is none, so it can price it its own way.
+		function announce( stay ) {
+			container.dispatchEvent( new CustomEvent( 'abfw:summary', { detail: stay } ) );
 		}
 
 		function formatPrice( amount ) {
@@ -112,6 +122,7 @@
 				.on( 'found_variation', function ( event, variation ) {
 					var picked = variation.abfw || own;
 
+					variationId = variation.variation_id || 0;
 					rules = {
 						price: parseFloat( variation.display_price ) || 0,
 						mode: picked.mode,
@@ -124,6 +135,7 @@
 					update();
 				} )
 				.on( 'reset_data', function () {
+					variationId = 0;
 					rules = own;
 					limitDeparture();
 					update();

@@ -104,6 +104,15 @@ class VariationPanel {
 			++$position;
 		}
 
+		/**
+		 * Fires at the end of the booking rules of a variation, so an extension can add its own.
+		 *
+		 * @since 1.1.0
+		 * @param int      $loop      Index of the variation in the list.
+		 * @param \WP_Post $variation Variation post.
+		 */
+		do_action( 'abfw_variation_panel', $loop, $variation );
+
 		echo '</div>';
 	}
 

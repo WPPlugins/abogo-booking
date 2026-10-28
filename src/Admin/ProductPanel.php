@@ -95,6 +95,14 @@ class ProductPanel {
 		$this->number_field( '_abfw_first', __( 'First available date', 'abogo-booking' ), __( 'Days from today. 0 for today.', 'abogo-booking' ), $product_id );
 		$this->number_field( '_abfw_last', __( 'Last available date', 'abogo-booking' ), __( 'Days from today. 0 for no limit.', 'abogo-booking' ), $product_id );
 
+		/**
+		 * Fires at the end of the Booking tab of a product, so an extension can add its rules.
+		 *
+		 * @since 1.1.0
+		 * @param int $product_id Product being edited.
+		 */
+		do_action( 'abfw_product_panel', $product_id );
+
 		echo '</div>';
 	}
 

@@ -4,11 +4,10 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitfc93987ba23d0291802a0835d5ba413b
+class ComposerStaticInit2c42cca2d1c2b20a5dba52c8e5cf0952
 {
     public static $files = array (
         '8d50dc88e56bace65e1e72f6017983ed' => __DIR__ . '/..' . '/freemius/wordpress-sdk/start.php',
-        '713439463ee0a34e5963492945fe1c11' => __DIR__ . '/../..' . '/src/Support/functions.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -28,6 +27,8 @@ class ComposerStaticInitfc93987ba23d0291802a0835d5ba413b
     public static $classMap = array (
         'AdvancedBooking\\Activator' => __DIR__ . '/../..' . '/src/Activator.php',
         'AdvancedBooking\\Admin\\Admin' => __DIR__ . '/../..' . '/src/Admin/Admin.php',
+        'AdvancedBooking\\Admin\\Locked' => __DIR__ . '/../..' . '/src/Admin/Locked.php',
+        'AdvancedBooking\\Admin\\Notices' => __DIR__ . '/../..' . '/src/Admin/Notices.php',
         'AdvancedBooking\\Admin\\OrderDates' => __DIR__ . '/../..' . '/src/Admin/OrderDates.php',
         'AdvancedBooking\\Admin\\ProductPanel' => __DIR__ . '/../..' . '/src/Admin/ProductPanel.php',
         'AdvancedBooking\\Admin\\VariationPanel' => __DIR__ . '/../..' . '/src/Admin/VariationPanel.php',
@@ -44,6 +45,31 @@ class ComposerStaticInitfc93987ba23d0291802a0835d5ba413b
         'AdvancedBooking\\Loader' => __DIR__ . '/../..' . '/src/Loader.php',
         'AdvancedBooking\\Order\\Bookings' => __DIR__ . '/../..' . '/src/Order/Bookings.php',
         'AdvancedBooking\\Plugin' => __DIR__ . '/../..' . '/src/Plugin.php',
+        'AdvancedBooking\\Pro\\Admin' => __DIR__ . '/../..' . '/src/Pro/Admin.php',
+        'AdvancedBooking\\Pro\\Availability' => __DIR__ . '/../..' . '/src/Pro/Availability.php',
+        'AdvancedBooking\\Pro\\BookableProducts' => __DIR__ . '/../..' . '/src/Pro/BookableProducts.php',
+        'AdvancedBooking\\Pro\\BookingEntry' => __DIR__ . '/../..' . '/src/Pro/BookingEntry.php',
+        'AdvancedBooking\\Pro\\BookingsList' => __DIR__ . '/../..' . '/src/Pro/BookingsList.php',
+        'AdvancedBooking\\Pro\\Calendar' => __DIR__ . '/../..' . '/src/Pro/Calendar.php',
+        'AdvancedBooking\\Pro\\ChosenDates' => __DIR__ . '/../..' . '/src/Pro/ChosenDates.php',
+        'AdvancedBooking\\Pro\\ClosedDates' => __DIR__ . '/../..' . '/src/Pro/ClosedDates.php',
+        'AdvancedBooking\\Pro\\Customers' => __DIR__ . '/../..' . '/src/Pro/Customers.php',
+        'AdvancedBooking\\Pro\\DateLinks' => __DIR__ . '/../..' . '/src/Pro/DateLinks.php',
+        'AdvancedBooking\\Pro\\Export' => __DIR__ . '/../..' . '/src/Pro/Export.php',
+        'AdvancedBooking\\Pro\\FilterSettings' => __DIR__ . '/../..' . '/src/Pro/FilterSettings.php',
+        'AdvancedBooking\\Pro\\FreeProducts' => __DIR__ . '/../..' . '/src/Pro/FreeProducts.php',
+        'AdvancedBooking\\Pro\\Guard' => __DIR__ . '/../..' . '/src/Pro/Guard.php',
+        'AdvancedBooking\\Pro\\Import' => __DIR__ . '/../..' . '/src/Pro/Import.php',
+        'AdvancedBooking\\Pro\\ManualAdmin' => __DIR__ . '/../..' . '/src/Pro/ManualAdmin.php',
+        'AdvancedBooking\\Pro\\ManualBookings' => __DIR__ . '/../..' . '/src/Pro/ManualBookings.php',
+        'AdvancedBooking\\Pro\\PriceRules' => __DIR__ . '/../..' . '/src/Pro/PriceRules.php',
+        'AdvancedBooking\\Pro\\Prices' => __DIR__ . '/../..' . '/src/Pro/Prices.php',
+        'AdvancedBooking\\Pro\\PricesAdmin' => __DIR__ . '/../..' . '/src/Pro/PricesAdmin.php',
+        'AdvancedBooking\\Pro\\Pricing' => __DIR__ . '/../..' . '/src/Pro/Pricing.php',
+        'AdvancedBooking\\Pro\\Pro' => __DIR__ . '/../..' . '/src/Pro/Pro.php',
+        'AdvancedBooking\\Pro\\Rules' => __DIR__ . '/../..' . '/src/Pro/Rules.php',
+        'AdvancedBooking\\Pro\\ShopFilter' => __DIR__ . '/../..' . '/src/Pro/ShopFilter.php',
+        'AdvancedBooking\\Pro\\Upload' => __DIR__ . '/../..' . '/src/Pro/Upload.php',
         'AdvancedBooking\\Settings' => __DIR__ . '/../..' . '/src/Settings.php',
         'AdvancedBooking\\Uninstaller' => __DIR__ . '/../..' . '/src/Uninstaller.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
@@ -52,9 +78,9 @@ class ComposerStaticInitfc93987ba23d0291802a0835d5ba413b
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitfc93987ba23d0291802a0835d5ba413b::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitfc93987ba23d0291802a0835d5ba413b::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitfc93987ba23d0291802a0835d5ba413b::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit2c42cca2d1c2b20a5dba52c8e5cf0952::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit2c42cca2d1c2b20a5dba52c8e5cf0952::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit2c42cca2d1c2b20a5dba52c8e5cf0952::$classMap;
 
         }, null, ClassLoader::class);
     }

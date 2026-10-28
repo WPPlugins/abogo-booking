@@ -13,6 +13,8 @@
 namespace AdvancedBooking;
 
 use AdvancedBooking\Admin\Admin;
+use AdvancedBooking\Admin\Locked;
+use AdvancedBooking\Admin\Notices;
 use AdvancedBooking\Admin\OrderDates;
 use AdvancedBooking\Admin\ProductPanel;
 use AdvancedBooking\Admin\VariationPanel;
@@ -22,6 +24,8 @@ use AdvancedBooking\Frontend\Frontend;
 use AdvancedBooking\Frontend\ProductForm;
 use AdvancedBooking\Frontend\Shop;
 use AdvancedBooking\Order\Bookings;
+
+use function AdvancedBooking\Support\is_premium;
 
 /**
  * The core plugin class.
@@ -79,6 +83,7 @@ class Plugin {
 		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
+		$this->define_paid_hooks();
 	}
 
 	/**
@@ -164,6 +169,12 @@ class Plugin {
 		$this->loader->add_action( 'admin_menu', $plugin_admin, 'add_admin_menu' );
 		$this->loader->add_action( 'admin_init', Installer::class, 'maybe_update' );
 
+		$notices = new Notices();
+
+		$this->loader->add_action( 'admin_init', $notices, 'handle' );
+		$this->loader->add_action( 'admin_notices', $notices, 'show' );
+		$this->loader->add_action( 'woocommerce_order_status_changed', $notices, 'recheck_review' );
+
 		$product_panel = new ProductPanel();
 
 		$this->loader->add_filter( 'woocommerce_product_data_tabs', $product_panel, 'add_tab' );
@@ -224,5 +235,26 @@ class Plugin {
 
 		$this->loader->add_action( Activator::STATUS_EVENT, Statuses::class, 'sweep' );
 		$this->loader->add_action( 'init', Activator::class, 'schedule_status_sweep' );
+	}
+
+	/**
+	 * Register the hooks of the paid features, when the licence allows them.
+	 *
+	 * @since    1.1.0
+	 * @access   private
+	 */
+	private function define_paid_hooks() {
+		// The free archive carries no paid code, so the class may be missing.
+		if ( is_premium() && class_exists( Pro\Pro::class ) ) {
+			( new Pro\Pro() )->register( $this->loader );
+
+			return;
+		}
+
+		$locked = new Locked();
+
+		$this->loader->add_filter( 'abfw_locked_tabs', $locked, 'settings_tabs' );
+		$this->loader->add_action( 'abfw_bookings_actions', $locked, 'bookings_actions' );
+		$this->loader->add_action( 'abfw_product_panel', $locked, 'product_panel' );
 	}
 }

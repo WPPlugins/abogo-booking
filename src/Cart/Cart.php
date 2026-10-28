@@ -41,6 +41,21 @@ class Cart {
 
 		$booking = $this->read_request( $product_id, $variation_id );
 
+		if ( ! is_wp_error( $booking ) ) {
+			/**
+			 * Whether dates the rules allow can still be booked: true, or the reason they cannot.
+			 *
+			 * @since 1.1.0
+			 * @param true|\WP_Error $allowed      True so far.
+			 * @param array          $booking      Dates asked for.
+			 * @param int            $product_id   Product being added.
+			 * @param int            $variation_id Variation being added, when there is one.
+			 * @param int            $quantity     How many are being added.
+			 */
+			$allowed = apply_filters( 'abfw_check_booking', true, $booking, $product_id, $variation_id, $quantity );
+			$booking = is_wp_error( $allowed ) ? $allowed : $booking;
+		}
+
 		if ( is_wp_error( $booking ) ) {
 			wc_add_notice( $booking->get_error_message(), 'error' );
 
@@ -98,18 +113,41 @@ class Cart {
 				continue;
 			}
 
-			/**
-			 * The price of one night or one day, before it is multiplied.
-			 *
-			 * @since 1.0.0
-			 * @param float       $unit Price of a single night or day.
-			 * @param array       $item Cart line being priced.
-			 * @param \WC_Product $sold Product being sold.
-			 */
-			$unit = (float) apply_filters( 'abfw_unit_price', (float) $sold->get_price( 'edit' ), $item, $sold );
+			$unit = self::unit_price( $item, $sold );
 
-			$item['data']->set_price( $unit * (int) $item['abfw']['units'] );
+			/**
+			 * The price of the whole stay, once the price of a night or day is multiplied.
+			 *
+			 * @since 1.1.0
+			 * @param float       $price Price of the stay.
+			 * @param float       $unit  Price of a single night or day.
+			 * @param array       $item  Cart line being priced.
+			 * @param \WC_Product $sold  Product being sold.
+			 */
+			$price = (float) apply_filters( 'abfw_stay_price', $unit * (int) $item['abfw']['units'], $unit, $item, $sold );
+
+			$item['data']->set_price( $price );
 		}
+	}
+
+	/**
+	 * The price of one night or one day of a cart line, before it is multiplied.
+	 *
+	 * @since 1.1.0
+	 * @param array       $item Cart line being priced, or one made up to price a stay.
+	 * @param \WC_Product $sold Product being sold.
+	 * @return float
+	 */
+	public static function unit_price( array $item, $sold ) {
+		/**
+		 * The price of one night or one day, before it is multiplied.
+		 *
+		 * @since 1.0.0
+		 * @param float       $unit Price of a single night or day.
+		 * @param array       $item Cart line being priced.
+		 * @param \WC_Product $sold Product being sold.
+		 */
+		return (float) apply_filters( 'abfw_unit_price', (float) $sold->get_price( 'edit' ), $item, $sold );
 	}
 
 	/**

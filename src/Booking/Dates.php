@@ -26,6 +26,12 @@ use DateTimeZone;
 class Dates {
 
 	/**
+	 * Most nights or days one stay can last, two years, even when a product sets no
+	 * longest booking: a mistyped departure can never become a stay of centuries.
+	 */
+	const LONGEST = 730;
+
+	/**
 	 * Read a date coming from a form, keeping only a plain calendar day.
 	 *
 	 * @since 1.0.0
@@ -128,8 +134,8 @@ class Dates {
 	}
 
 	/**
-	 * Read dates the shop sets by hand: only dates that cannot exist are refused,
-	 * never the product's own rules.
+	 * Read dates the shop sets by hand: only dates that cannot exist, or a stay
+	 * longer than any can be, are refused, never the product's own rules.
 	 *
 	 * @since 1.0.1
 	 * @param string $raw_start    Start date as posted.
@@ -148,14 +154,16 @@ class Dates {
 
 		$end = 'two' === Settings::get( 'dates', $product_id, $variation_id ) ? self::parse( $raw_end ) : self::end_of_single_date( $start, $mode );
 
-		if ( ! $end || $end < $start || self::units( $start, $end, $mode ) < 1 ) {
+		$units = $end ? self::units( $start, $end, $mode ) : 0;
+
+		if ( ! $end || $end < $start || $units < 1 || $units > self::LONGEST ) {
 			return null;
 		}
 
 		return array(
 			'start' => $start->format( 'Y-m-d' ),
 			'end'   => $end->format( 'Y-m-d' ),
-			'units' => self::units( $start, $end, $mode ),
+			'units' => $units,
 			'mode'  => $mode,
 		);
 	}
@@ -193,7 +201,8 @@ class Dates {
 	}
 
 	/**
-	 * Whether the length fits the block size and the allowed minimum and maximum.
+	 * Whether the length fits the block size, the allowed minimum and maximum, and
+	 * the longest stay any product can take.
 	 *
 	 * @since 1.0.0
 	 * @param int $units        Nights or days chosen.
@@ -203,6 +212,17 @@ class Dates {
 	 * @return true|\WP_Error
 	 */
 	private static function check_length( $units, $duration, $product_id, $variation_id = 0 ) {
+		if ( $units > self::LONGEST ) {
+			return new \WP_Error(
+				'abfw_too_long',
+				sprintf(
+					/* translators: %s: number of blocks. */
+					__( 'Please book no more than %s.', 'abogo-booking' ),
+					number_format_i18n( self::LONGEST )
+				)
+			);
+		}
+
 		if ( $units % $duration !== 0 ) {
 			return new \WP_Error(
 				'abfw_bad_block',

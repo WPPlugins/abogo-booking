@@ -7,5 +7,4 @@ $baseDir = dirname($vendorDir);
 
 return array(
     '8d50dc88e56bace65e1e72f6017983ed' => $vendorDir . '/freemius/wordpress-sdk/start.php',
-    '713439463ee0a34e5963492945fe1c11' => $baseDir . '/src/Support/functions.php',
 );

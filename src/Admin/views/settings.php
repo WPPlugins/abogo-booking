@@ -7,6 +7,7 @@
  *
  * @var array  $rules Current rules.
  * @var array  $tabs  Tabs of the screen.
+ * @var array  $locked Tabs of the paid version, shown locked.
  * @var string $tab   Tab being shown.
  * @var bool   $saved Whether the screen was just saved.
  */
@@ -31,6 +32,7 @@ $abfw_steps = array(
 			<a class="nav-tab <?php echo $tab === $abfw_key ? 'nav-tab-active' : ''; ?>"
 				href="<?php echo esc_url( admin_url( 'admin.php?page=abogo_booking_settings&tab=' . $abfw_key ) ); ?>">
 				<?php echo esc_html( $abfw_label ); ?>
+				<?php echo isset( $locked[ $abfw_key ] ) ? \AdvancedBooking\Admin\Locked::badge() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static markup. ?>
 			</a>
 		<?php endforeach; ?>
 	</nav>
@@ -39,6 +41,19 @@ $abfw_steps = array(
 		<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'abogo-booking' ); ?></p></div>
 	<?php endif; ?>
 
+	<?php if ( isset( $locked[ $tab ] ) ) : ?>
+		<div class="abfw-locked">
+			<table class="form-table" role="presentation">
+				<?php foreach ( $locked[ $tab ]['features'] as $abfw_feature => $abfw_line ) : ?>
+					<tr>
+						<th scope="row"><?php echo esc_html( $abfw_feature ); ?> <?php echo \AdvancedBooking\Admin\Locked::badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static markup. ?></th>
+						<td><p class="description"><?php echo esc_html( $abfw_line ); ?></p></td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+			<?php \AdvancedBooking\Admin\Locked::button(); ?>
+		</div>
+	<?php else : ?>
 	<div class="abfw-columns">
 
 		<form method="post" class="abfw-settings-form">
@@ -184,6 +199,17 @@ $abfw_steps = array(
 				</table>
 			<?php endif; ?>
 
+			<?php
+			/**
+			 * Fires inside the settings form, so a tab added by an extension can print its rules.
+			 *
+			 * @since 1.1.0
+			 * @param string $tab   Tab being shown.
+			 * @param array  $rules Current rules.
+			 */
+			do_action( 'abfw_settings_tab', $tab, $rules );
+			?>
+
 			<?php submit_button( __( 'Save changes', 'abogo-booking' ) ); ?>
 		</form>
 
@@ -225,4 +251,5 @@ $abfw_steps = array(
 
 		</aside>
 	</div>
+	<?php endif; ?>
 </div>

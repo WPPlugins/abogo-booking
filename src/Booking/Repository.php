@@ -116,6 +116,39 @@ class Repository {
 	}
 
 	/**
+	 * Change the fields of one booking.
+	 *
+	 * @since 1.1.0
+	 * @param int   $booking_id Booking to change.
+	 * @param array $fields     Columns to write, as create() takes them.
+	 * @return bool Whether the write went through.
+	 */
+	public static function update( $booking_id, array $fields ) {
+		global $wpdb;
+
+		if ( isset( $fields['status'] ) && ! in_array( $fields['status'], self::STATUSES, true ) ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return false !== $wpdb->update( self::table(), $fields, array( 'id' => (int) $booking_id ) );
+	}
+
+	/**
+	 * Remove one booking.
+	 *
+	 * @since 1.1.0
+	 * @param int $booking_id Booking to remove.
+	 * @return bool Whether a row went.
+	 */
+	public static function delete( $booking_id ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (bool) $wpdb->delete( self::table(), array( 'id' => (int) $booking_id ) );
+	}
+
+	/**
 	 * Every booking still in play, cancelled and finished ones left aside.
 	 *
 	 * @since 1.0.0
@@ -195,7 +228,7 @@ class Repository {
 		$vals[] = max( 1, (int) $args['per_page'] );
 		$vals[] = ( max( 1, (int) $args['page'] ) - 1 ) * max( 1, (int) $args['per_page'] );
 
-		$sql = 'SELECT * FROM ' . self::table() . ' WHERE ' . $where . ' ORDER BY start_date DESC LIMIT %d OFFSET %d';
+		$sql = 'SELECT * FROM ' . self::table() . ' WHERE ' . $where . ' ORDER BY start_date DESC, id DESC LIMIT %d OFFSET %d';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		return (array) $wpdb->get_results( $wpdb->prepare( $sql, $vals ) );
@@ -223,6 +256,23 @@ class Repository {
 				$from
 			)
 		);
+	}
+
+	/**
+	 * Every booking of a product ending on a day or later, cancelled ones left aside.
+	 *
+	 * @since 1.1.0
+	 * @param int    $product_id Product booked.
+	 * @param string $from       First day that matters.
+	 * @return array
+	 */
+	public static function for_product( $product_id, $from ) {
+		global $wpdb;
+
+		$table = self::table();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE product_id = %d AND status <> 'cancelled' AND end_date >= %s", (int) $product_id, $from ) );
 	}
 
 	/**

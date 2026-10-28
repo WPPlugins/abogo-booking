@@ -480,3 +480,70 @@
 .abfw-wrap .abfw-status-dot[data-status="cancelled"] {
 	background: #b32d2e;
 }
+
+.abfw-pro-badge {
+	display: inline-block;
+	margin-left: 4px;
+	padding: 1px 6px;
+	border-radius: 3px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1.6;
+	text-transform: uppercase;
+	vertical-align: middle;
+}
+
+.abfw-wrap .abfw-locked .form-table th,
+.abfw-wrap .abfw-locked .form-table td,
+.abfw-wrap .abfw-locked-action,
+.abfw-locked-product .abfw-locked-line {
+	opacity: 0.6;
+}
+
+.abfw-wrap .abfw-locked .abfw-trial-button {
+	margin-top: 8px;
+}
+
+.abfw-locked-product {
+	margin: 0;
+	padding: 5px 20px 12px 162px;
+	border-top: 1px solid #eee;
+}
+
+.abfw-locked-product .abfw-locked-line {
+	margin: 6px 0;
+}
+
+.abfw-notice {
+	display: flex;
+	gap: 14px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border-left-color: #2271b1;
+}
+
+.abfw-notice > .dashicons {
+	flex: 0 0 auto;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: #2271b1;
+	color: #fff;
+	font-size: 20px;
+	line-height: 36px;
+	text-align: center;
+}
+
+.abfw-notice .abfw-notice-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.abfw-notice .button-link {
+	margin-left: 12px;
+	color: #50575e;
+	text-decoration: none;
+}

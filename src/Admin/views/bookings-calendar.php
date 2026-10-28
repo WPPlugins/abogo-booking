@@ -8,7 +8,7 @@
  * @var array              $views Views of the screen.
  * @var string             $view  View being shown.
  * @var array              $days  Bookings of the month, keyed by day.
- * @var bool               $moved Whether a booking was just moved by hand.
+ * @var bool|WP_Error       $moved Whether a booking was just moved by hand, or why it could not be.
  * @var DateTimeImmutable  $first First day of the month.
  * @var DateTimeImmutable  $last  Last day of the month.
  */
@@ -27,7 +27,13 @@ $abfw_total  = (int) $last->format( 'j' );
 ?>
 <div class="wrap abfw-wrap">
 
-	<h1><?php esc_html_e( 'Bookings', 'abogo-booking' ); ?></h1>
+	<h1 class="wp-heading-inline"><?php esc_html_e( 'Bookings', 'abogo-booking' ); ?></h1>
+
+	<?php
+	/** This action is documented in src/Admin/views/bookings.php */
+	do_action( 'abfw_bookings_actions', array() );
+	?>
+	<hr class="wp-header-end">
 
 	<nav class="nav-tab-wrapper">
 		<?php foreach ( $views as $abfw_key => $abfw_label ) : ?>
@@ -38,7 +44,9 @@ $abfw_total  = (int) $last->format( 'j' );
 		<?php endforeach; ?>
 	</nav>
 
-	<?php if ( $moved ) : ?>
+	<?php if ( is_wp_error( $moved ) ) : ?>
+		<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $moved->get_error_message() ); ?></p></div>
+	<?php elseif ( $moved ) : ?>
 		<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Booking moved.', 'abogo-booking' ); ?></p></div>
 	<?php endif; ?>
 
@@ -80,11 +88,31 @@ $abfw_total  = (int) $last->format( 'j' );
 				<span class="abfw-day-number"><?php echo esc_html( (string) $abfw_number ); ?></span>
 
 				<?php foreach ( $abfw_list as $abfw_booking ) : ?>
-					<?php $abfw_product = wc_get_product( $abfw_booking->product_id ); ?>
+					<?php
+					$abfw_product = wc_get_product( $abfw_booking->product_id );
+
+					/**
+					 * Where a booking of the calendar leads, its order by default.
+					 *
+					 * @since 1.1.0
+					 * @param string $url     Address of the order, empty for a booking without one.
+					 * @param object $booking Booking row.
+					 */
+					$abfw_url = apply_filters( 'abfw_booking_url', $abfw_booking->order_id ? admin_url( 'post.php?post=' . (int) $abfw_booking->order_id . '&action=edit' ) : '', $abfw_booking );
+					?>
 					<a class="abfw-chip abfw-chip-<?php echo esc_attr( $abfw_booking->status ); ?>"
-						href="<?php echo esc_url( admin_url( 'post.php?post=' . (int) $abfw_booking->order_id . '&action=edit' ) ); ?>"
+						href="<?php echo esc_url( $abfw_url ); ?>"
 						title="<?php echo esc_attr( $abfw_labels[ $abfw_booking->status ] ); ?>">
-						<?php echo esc_html( $abfw_product ? $abfw_product->get_name() : __( 'Booking', 'abogo-booking' ) ); ?>
+						<?php
+						/**
+						 * What a booking of the calendar is called, the name of its product by default.
+						 *
+						 * @since 1.1.0
+						 * @param string $label   Name of the product booked.
+						 * @param object $booking Booking row.
+						 */
+						echo esc_html( apply_filters( 'abfw_booking_label', $abfw_product ? $abfw_product->get_name() : __( 'Booking', 'abogo-booking' ), $abfw_booking ) );
+						?>
 					</a>
 				<?php endforeach; ?>
 			</div>

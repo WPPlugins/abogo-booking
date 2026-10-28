@@ -176,10 +176,20 @@ class Admin {
 		}
 
 		$per_page = 20;
-		$filters  = array(
-			'status' => $status,
-			'start'  => $arrival,
-			'end'    => $departure,
+
+		/**
+		 * What the list of bookings is narrowed to.
+		 *
+		 * @since 1.1.0
+		 * @param array $filters Filters: status, start, end, and product_id when one is added.
+		 */
+		$filters = apply_filters(
+			'abfw_bookings_filters',
+			array(
+				'status' => $status,
+				'start'  => $arrival,
+				'end'    => $departure,
+			)
 		);
 		$bookings = Repository::query(
 			$filters + array(
@@ -188,6 +198,9 @@ class Admin {
 			)
 		);
 		$total    = Repository::count( $filters );
+
+		/** This action is documented in src/Admin/Admin.php */
+		do_action( 'abfw_bookings_shown', $bookings );
 
 		include ABFW_PATH . 'src/Admin/views/bookings.php';
 	}
@@ -213,11 +226,30 @@ class Admin {
 	public function render_settings_page() {
 		$saved = $this->maybe_save_settings();
 		$rules = Settings::all();
-		$tabs  = array(
-			'general'  => __( 'General', 'abogo-booking' ),
-			'calendar' => __( 'Calendar', 'abogo-booking' ),
-			'life'     => __( 'Booking life', 'abogo-booking' ),
+
+		/**
+		 * The tabs of the settings screen.
+		 *
+		 * @since 1.1.0
+		 * @param array $tabs Title of each tab, by key.
+		 */
+		$tabs = apply_filters(
+			'abfw_settings_tabs',
+			array(
+				'general'  => __( 'General', 'abogo-booking' ),
+				'calendar' => __( 'Calendar', 'abogo-booking' ),
+				'life'     => __( 'Booking life', 'abogo-booking' ),
+			)
 		);
+
+		/**
+		 * Tabs shown locked, with what each would offer, while the paid version is not active.
+		 *
+		 * @since 1.1.0
+		 * @param array $locked Title and features of each locked tab, by key.
+		 */
+		$locked = apply_filters( 'abfw_locked_tabs', array() );
+		$tabs  += wp_list_pluck( $locked, 'title' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general';
@@ -233,14 +265,24 @@ class Admin {
 	 * @param array  $views Views of the screen.
 	 * @param string $view  View being shown.
 	 * @param string $month Month asked for, as a year and a month.
-	 * @param bool   $moved Whether a booking was just moved by hand.
+	 * @param bool|\WP_Error $moved Whether a booking was just moved by hand, or why it could not be.
 	 */
 	private function render_bookings_calendar( $views, $view, $month, $moved ) {
 		$first = $this->first_of_month( $month );
 		$last  = $first->modify( 'last day of this month' );
 		$days  = array();
 
-		foreach ( Repository::between( $first->format( 'Y-m-d' ), $last->format( 'Y-m-d' ) ) as $booking ) {
+		$bookings = Repository::between( $first->format( 'Y-m-d' ), $last->format( 'Y-m-d' ) );
+
+		/**
+		 * The bookings a screen is about to show, so what goes with them can be read at once.
+		 *
+		 * @since 1.1.0
+		 * @param array $bookings Booking rows.
+		 */
+		do_action( 'abfw_bookings_shown', $bookings );
+
+		foreach ( $bookings as $booking ) {
 			$day = new \DateTimeImmutable( $booking->start_date, wp_timezone() );
 			$end = new \DateTimeImmutable( $booking->end_date, wp_timezone() );
 
@@ -355,7 +397,7 @@ class Admin {
 	 * Move one booking when the list was submitted by someone allowed to.
 	 *
 	 * @since 1.0.0
-	 * @return bool Whether a booking moved.
+	 * @return bool|\WP_Error Whether a booking moved, or why it could not.
 	 */
 	private function maybe_move_booking() {
 		if ( ! isset( $_POST['abfw_move_nonce'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
@@ -371,6 +413,20 @@ class Admin {
 
 		if ( ! $booking_id || ! Statuses::exists( $status ) ) {
 			return false;
+		}
+
+		/**
+		 * Whether a booking may be moved to a status by hand: true, or the reason it cannot.
+		 *
+		 * @since 1.1.0
+		 * @param true|\WP_Error $allowed True so far.
+		 * @param object|null    $booking Booking being moved.
+		 * @param string         $status  Status asked for.
+		 */
+		$allowed = apply_filters( 'abfw_move_booking', true, Repository::find( $booking_id ), $status );
+
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
 		}
 
 		return Repository::update_status( $booking_id, $status );
@@ -396,7 +452,8 @@ class Admin {
 
 		foreach ( array_keys( Settings::defaults() ) as $key ) {
 			if ( isset( $_POST[ $key ] ) ) {
-				$posted[ $key ] = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
+				// A rule may hold a list, such as the closed dates.
+				$posted[ $key ] = map_deep( wp_unslash( $_POST[ $key ] ), 'sanitize_text_field' );
 			}
 		}
 

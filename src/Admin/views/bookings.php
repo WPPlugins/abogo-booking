@@ -12,9 +12,10 @@
  * @var string $status    Status being filtered on.
  * @var string $arrival   Arrival date being filtered on.
  * @var string $departure Departure date being filtered on.
+ * @var array  $filters   Every filter the list is narrowed to.
  * @var array  $views     Views of the screen.
  * @var string $view      View being shown.
- * @var bool   $moved     Whether a booking was just moved by hand.
+ * @var bool|WP_Error $moved Whether a booking was just moved by hand, or why it could not be.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -22,13 +23,33 @@ defined( 'ABSPATH' ) || exit;
 $abfw_labels = \AdvancedBooking\Booking\Statuses::labels();
 $abfw_format = get_option( 'date_format' );
 
-// Changing the status or the page keeps the dates being filtered on.
-$abfw_base = add_query_arg( array_filter( array( 'arrival' => $arrival, 'departure' => $departure ) ), admin_url( 'admin.php?page=abogo_booking' ) );
+// Changing the status or the page keeps the dates, and the product, being filtered on.
+$abfw_base = add_query_arg(
+	array_filter(
+		array(
+			'arrival'   => $arrival,
+			'departure' => $departure,
+			'product'   => empty( $filters['product_id'] ) ? 0 : (int) $filters['product_id'],
+		)
+	),
+	admin_url( 'admin.php?page=abogo_booking' )
+);
 
 ?>
 <div class="wrap abfw-wrap">
 
-	<h1><?php esc_html_e( 'Bookings', 'abogo-booking' ); ?></h1>
+	<h1 class="wp-heading-inline"><?php esc_html_e( 'Bookings', 'abogo-booking' ); ?></h1>
+
+	<?php
+	/**
+	 * Print buttons beside the title of the bookings screen.
+	 *
+	 * @since 1.1.0
+	 * @param array $filters What the list is narrowed to, empty on the calendar.
+	 */
+	do_action( 'abfw_bookings_actions', $filters );
+	?>
+	<hr class="wp-header-end">
 
 	<nav class="nav-tab-wrapper">
 		<?php foreach ( $views as $abfw_view_key => $abfw_view_label ) : ?>
@@ -39,7 +60,9 @@ $abfw_base = add_query_arg( array_filter( array( 'arrival' => $arrival, 'departu
 		<?php endforeach; ?>
 	</nav>
 
-	<?php if ( $moved ) : ?>
+	<?php if ( is_wp_error( $moved ) ) : ?>
+		<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $moved->get_error_message() ); ?></p></div>
+	<?php elseif ( $moved ) : ?>
 		<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Booking moved.', 'abogo-booking' ); ?></p></div>
 	<?php endif; ?>
 
@@ -66,7 +89,19 @@ $abfw_base = add_query_arg( array_filter( array( 'arrival' => $arrival, 'departu
 			<?php endif; ?>
 			<label><?php esc_html_e( 'Arrival', 'abogo-booking' ); ?> <input type="date" name="arrival" value="<?php echo esc_attr( $arrival ); ?>"></label>
 			<label><?php esc_html_e( 'Departure', 'abogo-booking' ); ?> <input type="date" name="departure" value="<?php echo esc_attr( $departure ); ?>"></label>
+			<?php
+			/**
+			 * Print more fields in the filter of the bookings list.
+			 *
+			 * @since 1.1.0
+			 * @param array $filters What the list is narrowed to.
+			 */
+			do_action( 'abfw_bookings_filter_fields', $filters );
+			?>
 			<?php submit_button( __( 'Filter', 'abogo-booking' ), 'secondary', '', false ); ?>
+			<?php if ( $arrival || $departure || ! empty( $filters['product_id'] ) ) : ?>
+				<a class="button" href="<?php echo esc_url( add_query_arg( array_filter( array( 'status' => $status ) ), admin_url( 'admin.php?page=abogo_booking' ) ) ); ?>"><?php esc_html_e( 'Clear filter', 'abogo-booking' ); ?></a>
+			<?php endif; ?>
 		</form>
 	</div>
 
@@ -104,6 +139,16 @@ $abfw_base = add_query_arg( array_filter( array( 'arrival' => $arrival, 'departu
 				<td>
 					<?php if ( $abfw_booking->order_id ) : ?>
 						<a href="<?php echo esc_url( admin_url( 'post.php?post=' . (int) $abfw_booking->order_id . '&action=edit' ) ); ?>">#<?php echo esc_html( (string) $abfw_booking->order_id ); ?></a>
+					<?php else : ?>
+						<?php
+						/**
+						 * Print where a booking taken without an order comes from.
+						 *
+						 * @since 1.1.0
+						 * @param object $booking Booking row.
+						 */
+						do_action( 'abfw_booking_without_order', $abfw_booking );
+						?>
 					<?php endif; ?>
 				</td>
 				<td><?php echo esc_html( $abfw_product ? $abfw_product->get_name() : '' ); ?></td>
