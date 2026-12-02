@@ -64,7 +64,8 @@ class OrderDates {
 			return;
 		}
 
-		$two = 'two' === Settings::get( 'dates', $item->get_product_id(), $item->get_variation_id() );
+		// A booking by the hour lives on a single day, and only a product booked on one date has no end of its own to correct.
+		$two = '' === (string) $item->get_meta( '_abfw_from' ) && 'one' !== Settings::get( 'dates', $item->get_product_id(), $item->get_variation_id() );
 
 		// The page refuses to save dates no stay could have, and says why with these words.
 		$refusals = array(
@@ -100,7 +101,7 @@ class OrderDates {
 	 * @return array
 	 */
 	public function hide_raw_dates( $hidden ) {
-		return array_merge( $hidden, array( '_abfw_start', '_abfw_end', '_abfw_units' ) );
+		return array_merge( $hidden, array( '_abfw_start', '_abfw_end', '_abfw_units', '_abfw_from', '_abfw_to', '_abfw_zone' ) );
 	}
 
 	/**
@@ -134,16 +135,32 @@ class OrderDates {
 				continue;
 			}
 
-			$dates = Dates::possible( $start, $end, $item->get_product_id(), $item->get_variation_id() );
+			// A booking by the hour moves to the new day at the same times.
+			$times = array(
+				'from' => (string) $item->get_meta( '_abfw_from' ),
+				'to'   => (string) $item->get_meta( '_abfw_to' ),
+			);
+			$dates = Dates::possible( $start, $end, $item->get_product_id(), $item->get_variation_id(), $times );
 
 			// The page already refused them; when it could not, the line keeps the dates it had.
 			if ( ! $dates ) {
 				continue;
 			}
 
-			$this->write( $item, $dates );
-			$this->bookings->follow_item( $order_id, $item->get_id(), $dates );
+			$this->move( $item, $dates );
 		}
+	}
+
+	/**
+	 * Move a dated line and its booking to new dates.
+	 *
+	 * @since 1.1.0
+	 * @param \WC_Order_Item_Product $item  Line moved.
+	 * @param array                  $dates New dates, as Dates returns them.
+	 */
+	public function move( $item, array $dates ) {
+		$this->write( $item, $dates );
+		$this->bookings->follow_item( $item->get_order_id(), $item->get_id(), $dates );
 	}
 
 	/**
@@ -168,7 +185,7 @@ class OrderDates {
 		// The line the customer reads was named in the shop's language at checkout.
 		$switched = switch_to_locale( get_locale() );
 		$label    = __( 'Dates', 'abogo-booking' );
-		$text     = $this->cart->format( $dates );
+		$text     = $this->cart->format( $dates + array( 'zone' => (string) $item->get_meta( '_abfw_zone' ) ) );
 
 		if ( $switched ) {
 			restore_previous_locale();

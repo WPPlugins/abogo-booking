@@ -11,6 +11,7 @@
  * @var bool|WP_Error       $moved Whether a booking was just moved by hand, or why it could not be.
  * @var DateTimeImmutable  $first First day of the month.
  * @var DateTimeImmutable  $last  Last day of the month.
+ * @var array              $filters What the calendar is narrowed to, as the address carries it.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,7 +19,11 @@ defined( 'ABSPATH' ) || exit;
 $abfw_labels   = \AdvancedBooking\Booking\Statuses::labels();
 $abfw_previous = $first->modify( '-1 month' )->format( 'Y-m' );
 $abfw_next     = $first->modify( '+1 month' )->format( 'Y-m' );
-$abfw_link     = admin_url( 'admin.php?page=abogo_booking&view=calendar&month=' );
+$abfw_month    = $first->format( 'Y-m' );
+$abfw_calendar = admin_url( 'admin.php?page=abogo_booking&view=calendar' );
+
+// Moving to another month keeps what the calendar is narrowed to.
+$abfw_link = add_query_arg( $filters, $abfw_calendar ) . '&month=';
 
 // The grid always starts on a Monday, so the month is preceded by empty cells.
 $abfw_offset = ( (int) $first->format( 'N' ) ) - 1;
@@ -55,6 +60,27 @@ $abfw_total  = (int) $last->format( 'j' );
 		<strong class="abfw-month-name"><?php echo esc_html( wp_date( 'F Y', $first->getTimestamp() ) ); ?></strong>
 		<a class="button" href="<?php echo esc_url( $abfw_link . $abfw_next ); ?>">&rsaquo;</a>
 		<a class="button" href="<?php echo esc_url( $abfw_link . gmdate( 'Y-m' ) ); ?>"><?php esc_html_e( 'This month', 'abogo-booking' ); ?></a>
+
+		<?php if ( has_action( 'abfw_calendar_filter_fields' ) ) : ?>
+			<form method="get" class="abfw-calendar-filter">
+				<input type="hidden" name="page" value="abogo_booking">
+				<input type="hidden" name="view" value="calendar">
+				<input type="hidden" name="month" value="<?php echo esc_attr( $abfw_month ); ?>">
+				<?php
+				/**
+				 * Print the fields the calendar can be narrowed by.
+				 *
+				 * @since 1.1.0
+				 * @param array $filters What the calendar is narrowed to.
+				 */
+				do_action( 'abfw_calendar_filter_fields', $filters );
+				?>
+				<?php submit_button( __( 'Filter', 'abogo-booking' ), 'secondary', '', false ); ?>
+				<?php if ( $filters ) : ?>
+					<a class="button" href="<?php echo esc_url( add_query_arg( 'month', $abfw_month, $abfw_calendar ) ); ?>"><?php esc_html_e( 'Clear filter', 'abogo-booking' ); ?></a>
+				<?php endif; ?>
+			</form>
+		<?php endif; ?>
 	</div>
 
 	<div class="abfw-month">

@@ -57,7 +57,7 @@ class Bookings {
 					'units'         => (int) $item->get_meta( '_abfw_units' ),
 					'quantity'      => (int) $item->get_quantity(),
 					'status'        => 'pending',
-				)
+				) + $this->times_of( $item )
 			);
 		}
 
@@ -135,6 +135,23 @@ class Bookings {
 	public function follow_item( $order_id, $order_item_id, array $dates ) {
 		Repository::move_item( $order_item_id, $dates );
 		$this->catch_up( $order_id );
+	}
+
+	/**
+	 * The times of day an order line is booked for, when it has them.
+	 *
+	 * @since 1.1.0
+	 * @param \WC_Order_Item_Product $item Order line.
+	 * @return array Start and end times, as the bookings table holds them.
+	 */
+	private function times_of( $item ) {
+		$from = (string) $item->get_meta( '_abfw_from' );
+		$to   = (string) $item->get_meta( '_abfw_to' );
+
+		return '' === $from || '' === $to ? array() : array(
+			'start_time' => $from,
+			'end_time'   => $to,
+		);
 	}
 
 	/**

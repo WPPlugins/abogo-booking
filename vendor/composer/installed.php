@@ -3,7 +3,7 @@
         'name' => 'flinimi/abogo-booking',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'f4aaeedbf97265b1cd0b30108d90c927e1d3a67f',
+        'reference' => 'f9651adbd941ccec2964df9e5cf6257aa9a1105c',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'flinimi/abogo-booking' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'f4aaeedbf97265b1cd0b30108d90c927e1d3a67f',
+            'reference' => 'f9651adbd941ccec2964df9e5cf6257aa9a1105c',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

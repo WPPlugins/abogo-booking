@@ -61,6 +61,45 @@ class Dates {
 	}
 
 	/**
+	 * The first or the last date open to booking, null when the last one has no limit.
+	 *
+	 * @since 1.1.0
+	 * @param string $key          Either first or last.
+	 * @param int    $product_id   Product being booked, 0 for the shop.
+	 * @param int    $variation_id Variation being booked, when there is one.
+	 * @return DateTimeImmutable|null
+	 */
+	public static function window_edge( $key, $product_id = 0, $variation_id = 0 ) {
+		$count = (int) Settings::get( $key, $product_id, $variation_id );
+
+		if ( 'last' === $key && 0 === $count ) {
+			return null;
+		}
+
+		return self::ahead( self::today(), $count, Settings::window_unit( $key, $product_id, $variation_id ) );
+	}
+
+	/**
+	 * A day some days, weeks or months after another.
+	 *
+	 * @since 1.1.0
+	 * @param DateTimeImmutable $from  Day counted from.
+	 * @param int               $count How many units.
+	 * @param string            $unit  Days, weeks or months.
+	 * @return DateTimeImmutable
+	 */
+	public static function ahead( DateTimeImmutable $from, $count, $unit ) {
+		if ( 'months' === $unit ) {
+			// A month after the 31st of January is the last day of February, never in March.
+			$month = $from->modify( 'first day of +' . (int) $count . ' months' );
+
+			return $month->setDate( (int) $month->format( 'Y' ), (int) $month->format( 'n' ), min( (int) $from->format( 'j' ), (int) $month->format( 't' ) ) );
+		}
+
+		return $from->modify( '+' . ( 'weeks' === $unit ? 7 * $count : (int) $count ) . ' days' );
+	}
+
+	/**
 	 * How many days or nights a stay covers.
 	 *
 	 * Nights count the gaps between the days, so five days is four nights.
@@ -85,9 +124,16 @@ class Dates {
 	 * @param string $raw_end      End date as posted, empty when one date is asked for.
 	 * @param int    $product_id   Product being booked.
 	 * @param int    $variation_id Variation being booked, when there is one.
+	 * @param array  $times        Start and end times as posted, when the product asks for them.
 	 * @return array|\WP_Error Booking data on success.
 	 */
-	public static function validate( $raw_start, $raw_end, $product_id, $variation_id = 0 ) {
+	public static function validate( $raw_start, $raw_end, $product_id, $variation_id = 0, array $times = array() ) {
+		$own = self::read_elsewhere( $raw_start, $raw_end, $product_id, $variation_id, $times, true );
+
+		if ( null !== $own ) {
+			return $own;
+		}
+
 		$mode     = Settings::get( 'mode', $product_id, $variation_id );
 		$two      = 'two' === Settings::get( 'dates', $product_id, $variation_id );
 		$duration = max( 1, (int) Settings::get( 'duration', $product_id, $variation_id ) );
@@ -98,6 +144,21 @@ class Dates {
 		}
 
 		$end = $two ? self::parse( $raw_end ) : self::end_of_single_date( $start, $mode );
+
+		/**
+		 * The last day of the stay, for a way of choosing the dates an extension adds.
+		 *
+		 * @since 1.1.0
+		 * @param DateTimeImmutable|null|\WP_Error $end          Last day so far, or why there is none.
+		 * @param DateTimeImmutable                $start        First day.
+		 * @param int                              $product_id   Product being booked.
+		 * @param int                              $variation_id Variation being booked, when there is one.
+		 */
+		$end = apply_filters( 'abfw_booking_end', $end, $start, $product_id, $variation_id );
+
+		if ( is_wp_error( $end ) ) {
+			return $end;
+		}
 
 		if ( ! $end ) {
 			return new \WP_Error( 'abfw_no_end', __( 'Please choose an end date.', 'abogo-booking' ) );
@@ -142,9 +203,16 @@ class Dates {
 	 * @param string $raw_end      End date as posted, empty when one date is asked for.
 	 * @param int    $product_id   Product booked.
 	 * @param int    $variation_id Variation booked, when there is one.
+	 * @param array  $times        Start and end times, when the product is booked by the time of day.
 	 * @return array|null Booking data, null when the dates cannot exist.
 	 */
-	public static function possible( $raw_start, $raw_end, $product_id, $variation_id = 0 ) {
+	public static function possible( $raw_start, $raw_end, $product_id, $variation_id = 0, array $times = array() ) {
+		$own = self::read_elsewhere( $raw_start, $raw_end, $product_id, $variation_id, $times, false );
+
+		if ( null !== $own ) {
+			return is_wp_error( $own ) ? null : $own;
+		}
+
 		$mode  = Settings::get( 'mode', $product_id, $variation_id );
 		$start = self::parse( $raw_start );
 
@@ -152,7 +220,8 @@ class Dates {
 			return null;
 		}
 
-		$end = 'two' === Settings::get( 'dates', $product_id, $variation_id ) ? self::parse( $raw_end ) : self::end_of_single_date( $start, $mode );
+		// Only a product booked on one date has no end of its own to read.
+		$end = 'one' === Settings::get( 'dates', $product_id, $variation_id ) ? self::end_of_single_date( $start, $mode ) : self::parse( $raw_end );
 
 		$units = $end ? self::units( $start, $end, $mode ) : 0;
 
@@ -177,23 +246,22 @@ class Dates {
 	 * @param int               $variation_id Variation being booked, when there is one.
 	 * @return true|\WP_Error
 	 */
-	private static function check_window( DateTimeImmutable $start, $product_id, $variation_id = 0 ) {
-		$first = (int) Settings::get( 'first', $product_id, $variation_id );
-		$last  = (int) Settings::get( 'last', $product_id, $variation_id );
-		$today = self::today();
+	public static function check_window( DateTimeImmutable $start, $product_id, $variation_id = 0 ) {
+		$first = self::window_edge( 'first', $product_id, $variation_id );
+		$last  = self::window_edge( 'last', $product_id, $variation_id );
 
-		if ( $start < $today->modify( '+' . $first . ' days' ) ) {
+		if ( $start < $first ) {
 			return new \WP_Error(
 				'abfw_too_soon',
 				sprintf(
-					/* translators: %s: number of days. */
-					_n( 'Bookings open %s day from today.', 'Bookings open %s days from today.', max( 1, $first ), 'abogo-booking' ),
-					number_format_i18n( $first )
+					/* translators: %s: a date. */
+					__( 'The earliest date that can be booked is %s.', 'abogo-booking' ),
+					date_i18n( get_option( 'date_format' ), strtotime( $first->format( 'Y-m-d' ) ) )
 				)
 			);
 		}
 
-		if ( $last > 0 && $start > $today->modify( '+' . $last . ' days' ) ) {
+		if ( $last && $start > $last ) {
 			return new \WP_Error( 'abfw_too_far', __( 'This date is too far ahead to be booked.', 'abogo-booking' ) );
 		}
 
@@ -209,16 +277,17 @@ class Dates {
 	 * @param int $duration     Size of one block.
 	 * @param int $product_id   Product being booked.
 	 * @param int $variation_id Variation being booked, when there is one.
+	 * @param int $longest      Most units any booking can take.
 	 * @return true|\WP_Error
 	 */
-	private static function check_length( $units, $duration, $product_id, $variation_id = 0 ) {
-		if ( $units > self::LONGEST ) {
+	public static function check_length( $units, $duration, $product_id, $variation_id = 0, $longest = self::LONGEST ) {
+		if ( $units > $longest ) {
 			return new \WP_Error(
 				'abfw_too_long',
 				sprintf(
 					/* translators: %s: number of blocks. */
 					__( 'Please book no more than %s.', 'abogo-booking' ),
-					number_format_i18n( self::LONGEST )
+					number_format_i18n( $longest )
 				)
 			);
 		}
@@ -261,6 +330,34 @@ class Dates {
 		}
 
 		return true;
+	}
+
+	/**
+	 * A booking an extension counts its own way, such as by the hour, null to leave it here.
+	 *
+	 * @since 1.1.0
+	 * @param string $raw_start    Start date as posted.
+	 * @param string $raw_end      End date as posted.
+	 * @param int    $product_id   Product booked.
+	 * @param int    $variation_id Variation booked, when there is one.
+	 * @param array  $times        Start and end times as posted.
+	 * @param bool   $strict       Whether the product's own rules apply, as for a customer.
+	 * @return array|\WP_Error|null
+	 */
+	private static function read_elsewhere( $raw_start, $raw_end, $product_id, $variation_id, array $times, $strict ) {
+		/**
+		 * A booking read by an extension, null to leave it to the plugin.
+		 *
+		 * @since 1.1.0
+		 * @param array|\WP_Error|null $own          Null so far.
+		 * @param string               $raw_start    Start date as posted.
+		 * @param string               $raw_end      End date as posted.
+		 * @param int                  $product_id   Product booked.
+		 * @param int                  $variation_id Variation booked, when there is one.
+		 * @param array                $times        Start and end times as posted.
+		 * @param bool                 $strict       Whether the product's own rules apply, as for a customer.
+		 */
+		return apply_filters( 'abfw_read_dates', null, $raw_start, $raw_end, $product_id, $variation_id, $times, $strict );
 	}
 
 	/**

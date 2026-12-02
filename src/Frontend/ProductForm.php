@@ -80,7 +80,7 @@ class ProductForm {
 
 		$data['abfw'] = array();
 
-		foreach ( array( 'dates', 'mode', 'duration', 'min', 'max' ) as $key ) {
+		foreach ( self::page_rules() as $key ) {
 			$data['abfw'][ $key ] = Settings::get( $key, $product->get_id(), $variation->get_id() );
 		}
 
@@ -99,9 +99,9 @@ class ProductForm {
 		$product_id = $product->get_id();
 		$rules      = Settings::for_product( $product_id );
 		$suffix     = $named ? '_' . $product_id : '';
-		$today      = Dates::today();
-		$min        = $today->modify( '+' . (int) $rules['first'] . ' days' )->format( 'Y-m-d' );
-		$max        = $rules['last'] > 0 ? $today->modify( '+' . (int) $rules['last'] . ' days' )->format( 'Y-m-d' ) : '';
+		$min        = Dates::window_edge( 'first', $product_id )->format( 'Y-m-d' );
+		$last       = Dates::window_edge( 'last', $product_id );
+		$max        = $last ? $last->format( 'Y-m-d' ) : '';
 
 		$style = sprintf(
 			'--abfw-paper: %s; --abfw-accent: %s; --abfw-ink: %s;',
@@ -110,7 +110,14 @@ class ProductForm {
 			$rules['text']
 		);
 
-		echo '<div class="abfw-booking" style="' . esc_attr( $style ) . '" data-price="' . esc_attr( (string) wc_get_price_to_display( $product ) ) . '" data-mode="' . esc_attr( $rules['mode'] ) . '" data-dates="' . esc_attr( $rules['dates'] ) . '" data-duration="' . esc_attr( (string) $rules['duration'] ) . '" data-min="' . esc_attr( (string) $rules['min'] ) . '" data-max="' . esc_attr( (string) $rules['max'] ) . '">';
+		$data = '';
+
+		foreach ( self::page_rules() as $key ) {
+			$data .= ' data-' . esc_attr( $key ) . '="' . esc_attr( isset( $rules[ $key ] ) ? (string) $rules[ $key ] : '' ) . '"';
+		}
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each rule is escaped as it is added.
+		echo '<div class="abfw-booking" style="' . esc_attr( $style ) . '" data-price="' . esc_attr( (string) wc_get_price_to_display( $product ) ) . '"' . $data . '>';
 
 		if ( 'dropdown' === $rules['display'] ) {
 			echo '<details class="abfw-dropdown"><summary>' . esc_html__( 'Choose your dates', 'abogo-booking' ) . '</summary>';
@@ -132,6 +139,15 @@ class ProductForm {
 
 		// Always printed, because a variation may ask for a departure its product does not.
 		$this->field( 'abfw_end' . $suffix, __( 'Departure', 'abogo-booking' ), $this->posted( 'abfw_end' . $suffix ), $min, $max, 'two' !== $rules['dates'] );
+
+		/**
+		 * Fires after the date fields of a product, so an extension can ask for more.
+		 *
+		 * @since 1.1.0
+		 * @param \WC_Product $product Product being booked.
+		 * @param string      $suffix  End of each field name, which carries the product inside a group.
+		 */
+		do_action( 'abfw_date_fields', $product, $suffix );
 
 		echo '</div>';
 		echo '<p class="abfw-summary" aria-live="polite"></p>';
@@ -185,5 +201,21 @@ class ProductForm {
 	private function posted( $name ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return isset( $_REQUEST[ $name ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $name ] ) ) : '';
+	}
+
+	/**
+	 * The rules the page follows as the customer picks, for the product and for each variation.
+	 *
+	 * @since 1.1.0
+	 * @return array Rule names.
+	 */
+	private static function page_rules() {
+		/**
+		 * The rules handed to the product page, so an extension can add its own.
+		 *
+		 * @since 1.1.0
+		 * @param array $keys Rule names.
+		 */
+		return apply_filters( 'abfw_page_rules', array( 'dates', 'mode', 'duration', 'min', 'max' ) );
 	}
 }

@@ -42,6 +42,7 @@ class Uninstaller {
 		delete_option( 'abfw_schema_version' );
 		delete_option( 'abfw_customers_schema_version' );
 		delete_option( Settings::OPTION );
+		delete_option( 'woocommerce_abfw_booking_reminder_settings' );
 
 		foreach ( Admin\Notices::OPTIONS as $option ) {
 			delete_option( $option );

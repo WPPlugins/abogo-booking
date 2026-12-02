@@ -24,7 +24,7 @@ class Installer {
 	/**
 	 * Bumped whenever the schema below changes, so an update can rebuild it.
 	 */
-	const SCHEMA_VERSION = '1.2.0';
+	const SCHEMA_VERSION = '1.4.0';
 
 	/**
 	 * Create or update the plugin tables.
@@ -51,9 +51,12 @@ class Installer {
 				customer_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				start_date date NOT NULL,
 				end_date date NOT NULL,
+				start_time time DEFAULT NULL,
+				end_time time DEFAULT NULL,
 				units smallint(5) unsigned NOT NULL DEFAULT 1,
 				quantity smallint(5) unsigned NOT NULL DEFAULT 1,
 				status varchar(20) NOT NULL DEFAULT 'pending',
+				reminded_for date DEFAULT NULL,
 				created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 				PRIMARY KEY  (id),
 				KEY product_dates (product_id, start_date, end_date),

@@ -154,10 +154,12 @@ $abfw_base = add_query_arg(
 				<td><?php echo esc_html( $abfw_product ? $abfw_product->get_name() : '' ); ?></td>
 				<td>
 					<?php
-					echo esc_html(
-						date_i18n( $abfw_format, strtotime( $abfw_booking->start_date ) ) . ' → ' .
-						date_i18n( $abfw_format, strtotime( $abfw_booking->end_date ) )
-					);
+					$abfw_end = $abfw_booking->start_time
+						/* translators: 1: start time, 2: end time. */
+						? sprintf( __( '%1$s to %2$s', 'abogo-booking' ), substr( $abfw_booking->start_time, 0, 5 ), substr( $abfw_booking->end_time, 0, 5 ) )
+						: date_i18n( $abfw_format, strtotime( $abfw_booking->end_date ) );
+
+					echo esc_html( date_i18n( $abfw_format, strtotime( $abfw_booking->start_date ) ) . ( $abfw_booking->start_time ? ', ' : ' → ' ) . $abfw_end );
 					?>
 				</td>
 				<td><?php echo esc_html( number_format_i18n( $abfw_booking->units ) ); ?></td>

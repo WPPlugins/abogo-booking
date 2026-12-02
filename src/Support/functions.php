@@ -26,3 +26,18 @@ function is_premium() {
 
 	return function_exists( 'abfw_fs' ) && \abfw_fs() && \abfw_fs()->can_use_premium_code();
 }
+
+/**
+ * Whether the shop has the Professional plan, bought or on trial, rather than Personal.
+ *
+ * On a development site, setting ABFW_PREMIUM_DEV to 'personal' tries the Personal plan.
+ *
+ * @return bool
+ */
+function is_professional() {
+	if ( defined( 'ABFW_PREMIUM_DEV' ) && ABFW_PREMIUM_DEV ) {
+		return 'personal' !== ABFW_PREMIUM_DEV;
+	}
+
+	return is_premium() && ( \abfw_fs()->is_plan( 'professional' ) || \abfw_fs()->is_trial_plan( 'professional' ) );
+}

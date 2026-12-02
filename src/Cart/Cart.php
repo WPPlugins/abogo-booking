@@ -209,6 +209,13 @@ class Cart {
 		$order_item->add_meta_data( '_abfw_start', $item['abfw']['start'], true );
 		$order_item->add_meta_data( '_abfw_end', $item['abfw']['end'], true );
 		$order_item->add_meta_data( '_abfw_units', $item['abfw']['units'], true );
+
+		foreach ( array( 'from', 'to', 'zone' ) as $key ) {
+			if ( isset( $item['abfw'][ $key ] ) ) {
+				$order_item->add_meta_data( '_abfw_' . $key, $item['abfw'][ $key ], true );
+			}
+		}
+
 		$order_item->add_meta_data( __( 'Dates', 'abogo-booking' ), $this->format( $item['abfw'] ), true );
 	}
 
@@ -220,6 +227,19 @@ class Cart {
 	 * @return string
 	 */
 	public function format( array $booking ) {
+		/**
+		 * The dates of a booking as the customer reads them, null to leave it to the plugin.
+		 *
+		 * @since 1.1.0
+		 * @param string|null $text    Null so far.
+		 * @param array       $booking Booking data held on the line.
+		 */
+		$own = apply_filters( 'abfw_booking_text', null, $booking );
+
+		if ( null !== $own ) {
+			return $own;
+		}
+
 		$format = get_option( 'date_format' );
 		$start  = date_i18n( $format, strtotime( $booking['start'] ) );
 		$end    = date_i18n( $format, strtotime( $booking['end'] ) );
@@ -248,8 +268,13 @@ class Cart {
 	private function read_request( $product_id, $variation_id = 0 ) {
 		$start = $this->posted( 'abfw_start', $product_id );
 		$end   = $this->posted( 'abfw_end', $product_id );
+		$times = array(
+			'from' => $this->posted( 'abfw_from', $product_id ),
+			'to'   => $this->posted( 'abfw_to', $product_id ),
+			'zone' => $this->posted( 'abfw_zone', $product_id ),
+		);
 
-		return Dates::validate( $start, $end, $product_id, $variation_id );
+		return Dates::validate( $start, $end, $product_id, $variation_id, $times );
 	}
 
 	/**

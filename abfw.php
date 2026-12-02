@@ -15,7 +15,7 @@
  * Plugin Name:       Abogo Booking for WooCommerce
  * Plugin URI:        https://wordpress.org/plugins/abogo-booking/
  * Description:       Sell dates instead of stock: turn any WooCommerce product into a bookable rental, with its own duration rules and its order e-mails.
- * Version:           1.0.2
+ * Version:           1.1.0
  * Requires at least: 5.9
  * Requires PHP:      7.4
  * Author:            FLINIMI
@@ -26,7 +26,7 @@
  * Domain Path:       /src/languages
  * Requires Plugins:  woocommerce
  * WC requires at least: 5.9
- * WC tested up to:   11.0
+ * WC tested up to:   11.3
  */
 // If this file is called directly, abort.
 if ( !defined( 'WPINC' ) ) {
@@ -45,7 +45,7 @@ if ( function_exists( 'abfw_fs' ) ) {
  * Currently plugin version.
  * Start at version 1.0.0 and use SemVer - https://semver.org
  */
-define( 'ABFW_VERSION', '1.0.2' );
+define( 'ABFW_VERSION', '1.1.0' );
 define( 'ABFW_FILE', __FILE__ );
 define( 'ABFW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ABFW_URL', plugin_dir_url( __FILE__ ) );

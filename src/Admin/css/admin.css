@@ -199,6 +199,26 @@
 	cursor: pointer;
 }
 
+.abfw-window-field .abfw-window-unit {
+	width: auto;
+	margin-left: 6px;
+}
+
+/* A variation stretches its fields across the column; the number and its unit share it. */
+.woocommerce_variable_attributes .abfw-window-field input[type="number"] {
+	width: 60%;
+}
+
+.woocommerce_variable_attributes .abfw-window-field .abfw-window-unit {
+	width: calc(40% - 6px);
+	vertical-align: top;
+}
+
+/* The unit beside a number needs a short choice. */
+.abfw-wrap .abfw-select:has(> .abfw-window-unit) .abfw-select-trigger {
+	width: 130px;
+}
+
 .abfw-wrap .abfw-select-trigger:hover {
 	border-color: #646970;
 }
@@ -272,6 +292,13 @@
 	align-items: center;
 	gap: 10px;
 	margin: 18px 0 12px;
+}
+
+.abfw-wrap .abfw-calendar-filter {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
 }
 
 .abfw-wrap .abfw-month-name {
@@ -493,6 +520,10 @@
 	line-height: 1.6;
 	text-transform: uppercase;
 	vertical-align: middle;
+}
+
+.abfw-pro-badge.abfw-plan-professional {
+	background: #6c3fb5;
 }
 
 .abfw-wrap .abfw-locked .form-table th,

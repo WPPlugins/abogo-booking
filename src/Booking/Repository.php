@@ -164,6 +164,23 @@ class Repository {
 	}
 
 	/**
+	 * Every booking still in play starting within a period, unless already reminded of these dates.
+	 *
+	 * @since 1.1.0
+	 * @param string $from First arrival day.
+	 * @param string $to   Last arrival day.
+	 * @return array
+	 */
+	public static function to_remind( $from, $to ) {
+		global $wpdb;
+
+		$table = self::table();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE status NOT IN ( 'cancelled', 'completed' ) AND start_date BETWEEN %s AND %s AND ( reminded_for IS NULL OR reminded_for <> start_date )", $from, $to ) );
+	}
+
+	/**
 	 * Every booking of an order.
 	 *
 	 * @since 1.0.0
@@ -177,6 +194,29 @@ class Repository {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE order_id = %d", (int) $order_id ) );
+	}
+
+	/**
+	 * Every booking of several orders, arrival first.
+	 *
+	 * @since 1.1.0
+	 * @param array $order_ids Orders to read.
+	 * @return array
+	 */
+	public static function for_orders( array $order_ids ) {
+		global $wpdb;
+
+		$ids = array_values( array_filter( array_map( 'intval', $order_ids ) ) );
+
+		if ( ! $ids ) {
+			return array();
+		}
+
+		$table = self::table();
+		$marks = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE order_id IN ( {$marks} ) ORDER BY start_date ASC, start_time ASC, id ASC", $ids ) );
 	}
 
 	/**

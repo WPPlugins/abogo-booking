@@ -37,7 +37,7 @@ class Settings {
 	 * The rules each tab of the settings screen carries.
 	 */
 	const GROUPS = array(
-		'general'  => array( 'all_bookable', 'dates', 'mode', 'duration', 'min', 'max', 'first', 'last' ),
+		'general'  => array( 'all_bookable', 'dates', 'mode', 'duration', 'min', 'max', 'first', 'first_unit', 'last', 'last_unit' ),
 		'calendar' => array( 'display', 'background', 'accent', 'text' ),
 		'life'     => array( 'set_start', 'keep_start', 'set_processing', 'set_end', 'keep_end', 'set_completed' ),
 		'tools'    => array( 'remove_data' ),
@@ -66,7 +66,9 @@ class Settings {
 				'min'            => 0,
 				'max'            => 0,
 				'first'          => 0,
+				'first_unit'     => 'days',
 				'last'           => 365,
+				'last_unit'      => 'days',
 				'display'        => 'open',
 				'background'     => '#ffffff',
 				'accent'         => '#1d2327',
@@ -117,12 +119,34 @@ class Settings {
 
 			$own = get_post_meta( $post_id, self::META_PREFIX . $key, true );
 
-			if ( '' !== $own && null !== $own ) {
+			// A choice of a higher plan is left aside, as the product screen shows it.
+			if ( '' !== $own && null !== $own && ! self::unread( $key, $own ) ) {
 				return self::cast( $key, $own );
 			}
 		}
 
 		return self::cast( $key, $shop[ $key ] );
+	}
+
+	/**
+	 * The unit the first or the last available date is counted in, read where its number is set.
+	 *
+	 * A product that sets its own 14 keeps counting in days, even when the shop counts in months.
+	 *
+	 * @since 1.1.0
+	 * @param string $key          Either first or last.
+	 * @param int    $product_id   Product the rule applies to, 0 for the shop.
+	 * @param int    $variation_id Variation being bought, when there is one.
+	 * @return string
+	 */
+	public static function window_unit( $key, $product_id = 0, $variation_id = 0 ) {
+		foreach ( array( $variation_id, $product_id ) as $post_id ) {
+			if ( $post_id && '' !== get_post_meta( $post_id, self::META_PREFIX . $key, true ) ) {
+				return self::cast( $key . '_unit', get_post_meta( $post_id, self::META_PREFIX . $key . '_unit', true ) );
+			}
+		}
+
+		return self::cast( $key . '_unit', self::all()[ $key . '_unit' ] );
 	}
 
 	/**
@@ -167,10 +191,72 @@ class Settings {
 			// An unticked box posts nothing, so a missing value means off.
 			$raw = isset( $values[ $key ] ) ? $values[ $key ] : 'no';
 
+			// The screen shows what it reads instead, so sending that back keeps the choice for an upgrade.
+			if ( self::unread( $key, $stored[ $key ] ) && self::cast( $key, $raw ) === self::cast( $key, $stored[ $key ] ) ) {
+				continue;
+			}
+
 			$stored[ $key ] = self::cast( $key, $raw );
 		}
 
 		update_option( self::OPTION, $stored );
+	}
+
+	/**
+	 * Whether a stored choice is one the active plan cannot offer, such as a choice of a higher plan.
+	 *
+	 * @since 1.1.0
+	 * @param string $key   Rule name.
+	 * @param mixed  $value Stored value.
+	 * @return bool
+	 */
+	public static function unread( $key, $value ) {
+		if ( ! is_string( $value ) || '' === $value ) {
+			return false;
+		}
+
+		// Numbers come back from the database as text.
+		$read = self::cast( $key, $value );
+
+		return is_scalar( $read ) && (string) $read !== $value;
+	}
+
+	/**
+	 * What a product can be charged by, with the name the shop owner reads.
+	 *
+	 * @since 1.1.0
+	 * @return array Name of each unit, by key.
+	 */
+	public static function modes() {
+		/**
+		 * What a product can be charged by.
+		 *
+		 * @since 1.1.0
+		 * @param array $modes Name of each unit, by key.
+		 */
+		return apply_filters(
+			'abfw_modes',
+			array(
+				'nights' => __( 'Night', 'abogo-booking' ),
+				'days'   => __( 'Day', 'abogo-booking' ),
+			)
+		);
+	}
+
+	/**
+	 * What the first and the last available dates can be counted in, with the word the shop owner reads.
+	 *
+	 * @since 1.1.0
+	 * @return array Word of each unit, by key.
+	 */
+	public static function window_units() {
+		/**
+		 * What the first and the last available dates can be counted in.
+		 *
+		 * @since 1.1.0
+		 * @param array $units Word of each unit, by key.
+		 */
+		return apply_filters( 'abfw_window_units', array( 'days' => __( 'days', 'abogo-booking' ) ) );
 	}
 
 	/**
@@ -215,6 +301,28 @@ class Settings {
 	}
 
 	/**
+	 * The ways a customer can be asked for dates, by value.
+	 *
+	 * @since 1.1.0
+	 * @return array
+	 */
+	public static function dates_options() {
+		/**
+		 * The ways a customer can be asked for dates, so an extension can add one.
+		 *
+		 * @since 1.1.0
+		 * @param array $options Label of each way, by value.
+		 */
+		return apply_filters(
+			'abfw_dates_options',
+			array(
+				'two' => __( 'Arrival and departure', 'abogo-booking' ),
+				'one' => __( 'One date', 'abogo-booking' ),
+			)
+		);
+	}
+
+	/**
 	 * Turn a stored value into the type the rest of the plugin expects.
 	 *
 	 * @since 1.0.0
@@ -249,6 +357,10 @@ class Settings {
 
 		if ( in_array( $key, array( 'set_start', 'set_processing', 'set_end', 'set_completed' ), true ) ) {
 			return 'manual' === $value ? 'manual' : 'automatic';
+		}
+
+		if ( in_array( $key, array( 'first_unit', 'last_unit' ), true ) ) {
+			return is_string( $value ) && isset( self::window_units()[ $value ] ) ? $value : 'days';
 		}
 
 		if ( 'display' === $key ) {

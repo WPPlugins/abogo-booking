@@ -5,7 +5,7 @@ Tags: booking, reservation, rental, calendar, availability
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ Rent out holiday homes, rooms, bikes or kayaks by the day or the night: any WooC
 * 🏡 **Holiday homes**, sold by the night, with an arrival and a departure
 * 🚲 **Bikes and kayaks**, sold by the day, each size at its own price
 * 🛏️ **Rooms and cabins**, one product with a variation per size
+* ➕ **And anything else** rented by the day or the night
 
 = ✅ Free =
 
@@ -33,7 +34,7 @@ Rent out holiday homes, rooms, bikes or kayaks by the day or the night: any WooC
 * Cart and checkout blocks, high-performance order storage
 * Ten languages
 
-= ⭐ Pro =
+= ⭐ Personal =
 
 * The same dates never sold twice
 * Closed dates
@@ -43,9 +44,23 @@ Rent out holiday homes, rooms, bikes or kayaks by the day or the night: any WooC
 * Bookings without an order, entered by hand or imported from a CSV file
 * Booking export to a CSV file
 
-👉 **[Get Pro](https://checkout.freemius.com/plugin/39866/)** or **[try it free for 14 days](https://checkout.freemius.com/plugin/39866/?trial=free)**, no free install needed.
+= 🚀 Professional =
 
-Hours and time slots are in neither version.
+Everything in Personal, plus:
+
+* Sell by the minute, the hour, the week or the month, in fixed blocks or for a length the customer chooses
+* Opening hours, the start of the first block of the day, and times in the shop's or the customer's time zone
+* Availability rules that open or close days, weeks, months, dates or hours, with a priority
+* The days a booking can start on, free time between two bookings, and the places left on the calendar
+* The number of people per booking, person types with their own price, and capacity counted in people
+* Resources such as rooms or kayaks, each with its own dates and price, chosen by the customer or picked for them
+* A fixed cost per booking, prices by number of people and by length, and price rules that add, take off, multiply or replace
+* Deposits, with the rest paid before arrival
+* Bookings accepted by the shop before payment, cancelled by the customer up to a deadline, or moved to other dates
+* The customer's bookings in their account, and a reminder e-mail before arrival
+* Booked dates shared with holiday rental sites, both ways
+
+👉 **[Get a paid plan](https://checkout.freemius.com/plugin/39866/)** or **[try it free for 14 days](https://checkout.freemius.com/plugin/39866/?trial=free)**, no free install needed.
 
 == Installation ==
 
@@ -64,7 +79,7 @@ Yes. WooCommerce must be installed and active.
 
 = Can customers book hours or time slots? =
 
-No. The plugin sells whole days or nights, for rentals and stays. There is no time of day in it.
+Not the free version, which sells whole days or nights for rentals and stays. The Professional plan does: a product can be sold by the minute or the hour, in fixed blocks such as 10:00 to 11:00, within the opening hours the shop sets.
 
 = How is the price calculated? =
 
@@ -72,11 +87,11 @@ The price of the product is multiplied by the number of days or nights booked, t
 
 = Does it stop two customers from booking the same dates? =
 
-Not the free version: every booking is recorded and shown on the list and on the calendar, but it does not compare the dates of one booking with the others. The Pro version does: the shop sets how many customers can book the same date, and the dates that are full can no longer be picked.
+Not the free version: every booking is recorded and shown on the list and on the calendar, but it does not compare the dates of one booking with the others. The paid plans do: the shop sets how many customers can book the same date, and the dates that are full can no longer be picked.
 
 = Can customers search the shop by date? =
 
-With the Pro version, yes. A date filter sits above the products of the shop and of its categories, or anywhere else with the `[abogo_date_filter]` shortcode or the Date filter block. Only the products free on the dates chosen are listed, and the dates are filled in on the product page.
+With a paid plan, yes. A date filter sits above the products of the shop and of its categories, or anywhere else with the `[abogo_date_filter]` shortcode or the Date filter block. Only the products free on the dates chosen are listed, and the dates are filled in on the product page.
 
 = Which products can be booked? =
 
@@ -102,6 +117,14 @@ No. The customer goes through the usual WooCommerce cart and checkout, with ever
 12. The date filter on the shop, listing only what is free on the dates chosen (Pro).
 
 == Changelog ==
+
+= 1.1.0 =
+**Changed**
+
+* Tested with WordPress 7.1 and WooCommerce 11.3.
+* An empty field of a product's Booking tab now says "Same as global settings", and its help ends with "Leave empty to use global settings.", instead of "Same as the shop". On a variation, it says "Same as parent" and "Leave empty to use parent or global settings."
+* A date chosen too soon is refused with the earliest date that can be booked, such as "The earliest date that can be booked is 19 November 2026.", instead of a number of days.
+* The free version names the plan each locked feature needs, Personal or Professional, instead of a Pro badge.
 
 = 1.0.2 =
 **Added**
@@ -143,6 +166,9 @@ No. The customer goes through the usual WooCommerce cart and checkout, with ever
 * First release: any WooCommerce product can be sold by date, with an arrival and a departure or a single day, charged per day or per night, under rules set for the whole shop and changed for any product or variation.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Clearer help on empty booking fields, and a new Professional plan with hours, people, resources, deposits and much more.
 
 = 1.0.2 =
 A clear-filter button on the bookings list, a 14-day free trial of Pro, and five more languages.

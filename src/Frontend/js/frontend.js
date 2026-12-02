@@ -27,13 +27,23 @@
 		var opening = end ? end.min : '';
 		var closing = end ? end.max : '';
 
+		// An extension may count other units, such as weeks or hours, its own way.
+		function unit() {
+			return ( window.abfwUnits || {} )[ rules.mode ] || null;
+		}
+
+		// A booking by the time of day lives on a single date.
+		function twoDates() {
+			return rules.dates === 'two' && ! ( unit() && unit().timed );
+		}
+
 		// Only a departure giving an allowed length can be picked, so a wrong stay is caught before the cart.
 		function limitDeparture( keep ) {
 			if ( ! end ) {
 				return;
 			}
 
-			if ( ! start || ! start.value || rules.dates !== 'two' ) {
+			if ( ! start || ! start.value || ! twoDates() ) {
 				end.min = opening;
 				end.max = closing;
 				end.removeAttribute( 'step' );
@@ -43,10 +53,20 @@
 			var block = Math.max( 1, rules.duration );
 			// A stay counted in days includes its last day, so it ends one day sooner than in nights.
 			var shift = rules.mode === 'days' ? -1 : 0;
+			var counter = unit();
+			var after = counter && counter.after ? counter.after : function ( date, count ) {
+				return addDays( date, count + shift );
+			};
+			var step = counter && undefined !== counter.step ? counter.step * block : block;
 
-			end.min = addDays( start.value, Math.max( 1, rules.min ) * block + shift );
-			end.max = earlier( rules.max > 0 ? addDays( start.value, rules.max * block + shift ) : '', closing );
-			end.step = block;
+			end.min = after( start.value, Math.max( 1, rules.min ) * block );
+			end.max = earlier( rules.max > 0 ? after( start.value, rules.max * block ) : '', closing );
+
+			if ( step ) {
+				end.step = step;
+			} else {
+				end.removeAttribute( 'step' );
+			}
 
 			if ( ! keep && end.value && ! end.validity.valid ) {
 				end.value = '';
@@ -54,24 +74,33 @@
 		}
 
 		function update() {
-			var two = rules.dates === 'two';
+			var two = twoDates();
+			var counter = unit();
+			var timed = container.querySelectorAll( '[data-abfw-timed]' );
+			// Any way but one date ends on the departure, picked by the customer or worked out for them.
+			var ends = rules.dates !== 'one';
 
 			if ( end ) {
 				end.parentNode.hidden = ! two;
+			}
+
+			for ( var i = 0; i < timed.length; i++ ) {
+				timed[ i ].hidden = ! ( counter && counter.timed );
 			}
 
 			if ( title ) {
 				title.textContent = ( two ? texts.arrival : texts.date ) || title.textContent;
 			}
 
-			if ( ! start || ! start.value ) {
+			// A departure worked out for the customer is not a stay until it is there; a booking by the time of day needs none.
+			if ( ! start || ! start.value || ( ends && ! two && end && ! end.value && ! ( counter && counter.timed ) ) ) {
 				summary.textContent = '';
 				announce( null );
 				return;
 			}
 
 			var from = new Date( start.value );
-			var to = two && end && end.value ? new Date( end.value ) : from;
+			var to = ends && end && end.value ? new Date( end.value ) : from;
 
 			if ( to < from ) {
 				summary.textContent = texts.reversed || '';
@@ -82,15 +111,19 @@
 			var nights = Math.round( ( to - from ) / 86400000 );
 			var units = rules.mode === 'days' ? nights + 1 : nights;
 
+			if ( counter ) {
+				units = counter.measure( start.value, ends && end && end.value ? end.value : start.value, container );
+			}
+
 			if ( units < 1 ) {
 				summary.textContent = '';
 				announce( null );
 				return;
 			}
 
-			var length = units + ' ' + ( rules.mode === 'days' ? ( texts.days || 'days' ) : ( texts.nights || 'nights' ) );
+			var length = counter ? counter.word( units ) : units + ' ' + ( rules.mode === 'days' ? ( texts.days || 'days' ) : ( texts.nights || 'nights' ) );
 			summary.textContent = rules.price ? length + ' — ' + formatPrice( units * rules.price ) : length;
-			announce( { start: start.value, end: two && end ? end.value : '', units: units, length: length, variation: variationId } );
+			announce( { start: start.value, end: ends && end ? end.value : '', units: units, length: length, variation: variationId } );
 		}
 
 		// Tells an extension the stay just shown, or null once there is none, so it can price it its own way.

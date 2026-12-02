@@ -44,12 +44,7 @@ $abfw_steps = array(
 	<?php if ( isset( $locked[ $tab ] ) ) : ?>
 		<div class="abfw-locked">
 			<table class="form-table" role="presentation">
-				<?php foreach ( $locked[ $tab ]['features'] as $abfw_feature => $abfw_line ) : ?>
-					<tr>
-						<th scope="row"><?php echo esc_html( $abfw_feature ); ?> <?php echo \AdvancedBooking\Admin\Locked::badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static markup. ?></th>
-						<td><p class="description"><?php echo esc_html( $abfw_line ); ?></p></td>
-					</tr>
-				<?php endforeach; ?>
+				<?php \AdvancedBooking\Admin\Locked::rows( $locked[ $tab ]['features'] ); ?>
 			</table>
 			<?php \AdvancedBooking\Admin\Locked::button(); ?>
 		</div>
@@ -76,18 +71,20 @@ $abfw_steps = array(
 						<th scope="row"><label for="abfw_dates"><?php esc_html_e( 'Dates to choose', 'abogo-booking' ); ?></label></th>
 						<td>
 							<select id="abfw_dates" name="dates" data-abfw="dates">
-								<option value="two" <?php selected( $rules['dates'], 'two' ); ?>><?php esc_html_e( 'Arrival and departure', 'abogo-booking' ); ?></option>
-								<option value="one" <?php selected( $rules['dates'], 'one' ); ?>><?php esc_html_e( 'One date', 'abogo-booking' ); ?></option>
+								<?php foreach ( \AdvancedBooking\Settings::dates_options() as $abfw_key => $abfw_label ) : ?>
+									<option value="<?php echo esc_attr( $abfw_key ); ?>" <?php selected( $rules['dates'], $abfw_key ); ?>><?php echo esc_html( $abfw_label ); ?></option>
+								<?php endforeach; ?>
 							</select>
-							<p class="description"><?php esc_html_e( 'One date, or an arrival and a departure.', 'abogo-booking' ); ?></p>
+							<p class="description"><?php esc_html_e( 'What the customer is asked for on the product page.', 'abogo-booking' ); ?></p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="abfw_mode"><?php esc_html_e( 'Charged by', 'abogo-booking' ); ?></label></th>
 						<td>
 							<select id="abfw_mode" name="mode" data-abfw="mode">
-								<option value="nights" <?php selected( $rules['mode'], 'nights' ); ?>><?php esc_html_e( 'Night', 'abogo-booking' ); ?></option>
-								<option value="days" <?php selected( $rules['mode'], 'days' ); ?>><?php esc_html_e( 'Day', 'abogo-booking' ); ?></option>
+								<?php foreach ( \AdvancedBooking\Settings::modes() as $abfw_mode => $abfw_mode_name ) : ?>
+									<option value="<?php echo esc_attr( $abfw_mode ); ?>" <?php selected( $rules['mode'], $abfw_mode ); ?>><?php echo esc_html( $abfw_mode_name ); ?></option>
+								<?php endforeach; ?>
 							</select>
 							<p class="description"><?php esc_html_e( 'Five days is four nights.', 'abogo-booking' ); ?></p>
 						</td>
@@ -123,7 +120,8 @@ $abfw_steps = array(
 						<td>
 							<input type="number" id="abfw_first" name="first" min="0" step="1" class="small-text"
 								data-abfw="first" value="<?php echo esc_attr( (string) $rules['first'] ); ?>">
-							<p class="description"><?php esc_html_e( 'Days from today. 0 for today.', 'abogo-booking' ); ?></p>
+							<?php \AdvancedBooking\Admin\ProductPanel::unit_choice( 'first_unit', $rules['first_unit'], 'first_unit' ); ?>
+							<p class="description"><?php esc_html_e( 'Counted from today. 0 for today.', 'abogo-booking' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -131,7 +129,8 @@ $abfw_steps = array(
 						<td>
 							<input type="number" id="abfw_last" name="last" min="0" step="1" class="small-text"
 								data-abfw="last" value="<?php echo esc_attr( (string) $rules['last'] ); ?>">
-							<p class="description"><?php esc_html_e( 'Days from today. 0 for no limit.', 'abogo-booking' ); ?></p>
+							<?php \AdvancedBooking\Admin\ProductPanel::unit_choice( 'last_unit', $rules['last_unit'], 'last_unit' ); ?>
+							<p class="description"><?php esc_html_e( 'Counted from today. 0 for no limit.', 'abogo-booking' ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -234,6 +233,10 @@ $abfw_steps = array(
 							<div class="abfw-date" data-abfw="end-field">
 								<span class="abfw-date-label"><?php esc_html_e( 'Departure', 'abogo-booking' ); ?></span>
 								<input type="date" data-abfw="end" value="<?php echo esc_attr( gmdate( 'Y-m-d', strtotime( '+15 days' ) ) ); ?>">
+							</div>
+							<div class="abfw-date" data-abfw="count-field" hidden>
+								<span class="abfw-date-label" data-abfw="count-label"></span>
+								<input type="number" data-abfw="count" min="1" step="1" value="3">
 							</div>
 						</div>
 						<div class="abfw-total">

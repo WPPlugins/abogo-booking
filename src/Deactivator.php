@@ -29,5 +29,6 @@ class Deactivator {
 	public static function deactivate() {
 		wp_clear_scheduled_hook( 'abfw_send_reminders' );
 		wp_clear_scheduled_hook( Activator::STATUS_EVENT );
+		wp_clear_scheduled_hook( 'abfw_read_calendars' );
 	}
 }

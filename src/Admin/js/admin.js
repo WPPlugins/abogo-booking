@@ -62,35 +62,55 @@
 			}
 		}
 
-		function refresh() {
+		// The words of the unit charged, an extension's own for the units it adds.
+		function words() {
 			var mode = value( 'mode', 'nights' );
 			var days = 'days' === mode;
-			var one = days ? texts.day : texts.night;
-			var many = days ? texts.days : texts.nights;
-			var twoDates = 'two' === value( 'dates', 'two' );
+			var own = ( texts.units || {} )[ mode ];
+
+			return own || ( days ? [ texts.day, texts.days ] : [ texts.night, texts.nights ] );
+		}
+
+		function windowWords( unit ) {
+			return ( texts.units || {} )[ unit ] || [ texts.day, texts.days ];
+		}
+
+		function refresh() {
+			var days = 'days' === value( 'mode', 'nights' );
+			var one = words()[ 0 ];
+			var many = words()[ 1 ];
+			var dates = value( 'dates', 'two' );
 
 			paintSteps( one, many );
-			paintProduct( days, one, many, twoDates );
+			paintProduct( days, one, many, dates );
 			paintRules( many );
 		}
 
-		function paintProduct( days, one, many, twoDates ) {
+		function paintProduct( days, one, many, dates ) {
 			var paper = field( 'paper' );
 
 			if ( ! paper ) {
 				return;
 			}
 
+			var twoDates = 'two' === dates;
+			var counted = 'count' === dates;
 			var start = new Date( value( 'start', '' ) );
 			var end = twoDates ? new Date( value( 'end', '' ) ) : start;
 			var nights = Math.max( 0, Math.round( ( end - start ) / 86400000 ) );
-			var units = twoDates ? ( days ? nights + 1 : nights ) : 1;
+			var units = twoDates ? ( days ? nights + 1 : nights ) : ( counted ? whole( 'count', 1 ) : 1 );
 			var endField = field( 'end-field' );
+			var countField = field( 'count-field' );
 
 			if ( endField ) {
 				endField.hidden = ! twoDates;
 			}
 
+			if ( countField ) {
+				countField.hidden = ! counted;
+			}
+
+			fill( 'count-label', many );
 			fill( 'start-label', twoDates ? texts.arrival : texts.date );
 			fill( 'unit-price', money( price ) + ' ' + texts.per + ' ' + one );
 			fill( 'length', units + ' ' + ( 1 === units ? one : many ) );
@@ -126,18 +146,23 @@
 				return;
 			}
 
-			var one = 'days' === value( 'mode', 'nights' ) ? texts.day : texts.night;
+			var one = words()[ 0 ];
 			var length = broken
 				? texts.brokenLength
 				: ( max > 0
 					? min + ' ' + texts.to + ' ' + counted( max, one, many )
 					: texts.atLeast + ' ' + counted( Math.max( 1, min ), one, many ) );
-			var opening = 0 === first ? texts.today : ( 1 === first ? texts.tomorrow : texts.inDays.replace( '%s', first ) );
-			var ahead = counted( last, texts.day, texts.days );
+			var firstUnit = value( 'first_unit', 'days' );
+			var firstWords = windowWords( firstUnit );
+			var lastWords = windowWords( value( 'last_unit', 'days' ) );
+			var opening = 0 === first ? texts.today : ( 1 === first && 'days' === firstUnit ? texts.tomorrow : texts.ahead.replace( '%s', counted( first, firstWords[ 0 ], firstWords[ 1 ] ) ) );
+			var ahead = counted( last, lastWords[ 0 ], lastWords[ 1 ] );
+
+			var ways = { two: texts.twoDates, one: texts.oneDate, count: texts.dateAndLength };
 
 			recap.textContent = texts.recap
-				.replace( '%1$s', 'two' === value( 'dates', 'two' ) ? texts.twoDates : texts.oneDate )
-				.replace( '%2$s', 'days' === value( 'mode', 'nights' ) ? texts.day : texts.night )
+				.replace( '%1$s', ways[ value( 'dates', 'two' ) ] || texts.twoDates )
+				.replace( '%2$s', one )
 				.replace( '%3$s', length )
 				.replace( '%4$s', opening )
 				.replace( '%5$s', ahead );

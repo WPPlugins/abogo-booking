@@ -254,6 +254,7 @@ class Plugin {
 		$locked = new Locked();
 
 		$this->loader->add_filter( 'abfw_locked_tabs', $locked, 'settings_tabs' );
+		$this->loader->add_action( 'abfw_settings_tab', $locked, 'settings_tab' );
 		$this->loader->add_action( 'abfw_bookings_actions', $locked, 'bookings_actions' );
 		$this->loader->add_action( 'abfw_product_panel', $locked, 'product_panel' );
 	}

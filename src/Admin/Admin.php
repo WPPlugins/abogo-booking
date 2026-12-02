@@ -282,6 +282,23 @@ class Admin {
 		 */
 		do_action( 'abfw_bookings_shown', $bookings );
 
+		/**
+		 * What the calendar is narrowed to, as the address of the screen carries it.
+		 *
+		 * @since 1.1.0
+		 * @param array $filters Nothing so far.
+		 */
+		$filters = (array) apply_filters( 'abfw_calendar_filters', array() );
+
+		/**
+		 * The bookings the calendar shows, once narrowed.
+		 *
+		 * @since 1.1.0
+		 * @param array $bookings Booking rows of the month.
+		 * @param array $filters  What the calendar is narrowed to.
+		 */
+		$bookings = (array) apply_filters( 'abfw_calendar_bookings', $bookings, $filters );
+
 		foreach ( $bookings as $booking ) {
 			$day = new \DateTimeImmutable( $booking->start_date, wp_timezone() );
 			$end = new \DateTimeImmutable( $booking->end_date, wp_timezone() );
@@ -363,6 +380,13 @@ class Admin {
 			'nights'         => __( 'nights', 'abogo-booking' ),
 			'day'            => __( 'day', 'abogo-booking' ),
 			'days'           => __( 'days', 'abogo-booking' ),
+			/**
+			 * The words of the units an extension adds, as one and many, by unit.
+			 *
+			 * @since 1.1.0
+			 * @param array $words Nothing so far.
+			 */
+			'units'          => apply_filters( 'abfw_unit_words', array() ),
 			'per'            => __( 'per', 'abogo-booking' ),
 			'arrival'        => __( 'Arrival', 'abogo-booking' ),
 			'date'           => __( 'Date', 'abogo-booking' ),
@@ -370,10 +394,11 @@ class Admin {
 			'atLeast'        => __( 'at least', 'abogo-booking' ),
 			'today'          => __( 'today', 'abogo-booking' ),
 			'tomorrow'       => __( 'tomorrow', 'abogo-booking' ),
-			/* translators: %s: number of days. */
-			'inDays'         => __( 'in %s days', 'abogo-booking' ),
+			/* translators: %s: a length such as "2 weeks". */
+			'ahead'          => __( '%s ahead', 'abogo-booking' ),
 			'twoDates'       => __( 'two dates', 'abogo-booking' ),
 			'oneDate'        => __( 'one date', 'abogo-booking' ),
+			'dateAndLength'  => __( 'a date and a length', 'abogo-booking' ),
 			'brokenLength'   => __( 'a length that needs fixing', 'abogo-booking' ),
 			/* translators: 1: dates to choose, 2: night or day, 3: length allowed, 4: first date, 5: number of days. */
 			'recap'          => __( 'Guests pick %1$s and pay per %2$s. They stay %3$s, arriving from %4$s up to %5$s ahead.', 'abogo-booking' ),
